@@ -15,6 +15,7 @@ from torch import nn
 from copy import deepcopy
 
 
+
 NUM_NORMAL_ACTIONS = 64 * 64
 
 PROMOTION_PATHS = (
@@ -104,6 +105,14 @@ def encode_board(fen):
     return x
 
 
+
+DEFAULT_CHANNELS = 32
+DEFAULT_BLOCKS = 3
+DEFAULT_HIDDEN_SIZE = 128
+
+DEFAULT_LR = 1e-4
+DEFAULT_BATCH_SIZE = 32
+
 class ResidualBlock(nn.Module):
     """Refine board features while preserving the input through a skip connection."""
 
@@ -122,8 +131,11 @@ class ResidualBlock(nn.Module):
 class CNNQNetwork(nn.Module):
     """Estimate one Q-value per action from an 18-channel chessboard."""
     # we can tune channels and num_blocks across gameplay
-    def __init__(self, channels: int = 32, num_blocks: int = 3):
+    def __init__(self, channels: int = DEFAULT_CHANNELS, num_blocks: int = DEFAULT_BLOCKS):
         super().__init__()
+
+        self.channels = channels
+        self.num_blocks = num_blocks
 
         # Keep one feature vector at each of the 64 board squares.
         self.input_layer = nn.Sequential(
@@ -152,19 +164,21 @@ class CNNQNetwork(nn.Module):
 class QNetwork(nn.Module):
     """Small MLP producing one Q-value per possible action."""
 
-    def __init__(self):
+    def __init__(self, hidden_size: int = DEFAULT_HIDDEN_SIZE):
         super().__init__()
+        self.hidden_size = hidden_size
         self.layers = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(18 * 8 * 8, 128),
+            nn.Linear(18 * 8 * 8, hidden_size),
             nn.ReLU(),
-            nn.Linear(128, 128),
+            nn.Linear(hidden_size, hidden_size),
             nn.ReLU(),
-            nn.Linear(128, NUM_ACTIONS),
+            nn.Linear(hidden_size, NUM_ACTIONS),
         )
 
     def forward(self, states):
         return self.layers(states)
+
 
 class SelfLearningPlayer:
     def __init__(self, gamma=0.99, lr=1e-4, epsilon=1.0,
