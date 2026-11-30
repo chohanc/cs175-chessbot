@@ -16,9 +16,11 @@ Usage in training and evaluation scripts
         parse_args(["--model", "mlp"], training=False)
 
 Command examples
+    # recommend using default filename by not including a filename 
+    # because default filename includes parameter values, otherwise you need to remember and use the same model parameters 
     python main.py --help
-    python main.py --games 1 --max-plies 4 --checkpoint runs/smoke.pt
     python main.py --model cnn --games 100 --lr 0.0003 --batch-size 64
+    python main.py --games 1 --max-plies 4 --checkpoint runs/smoke.pt
     python eval.py --model cnn --games 20 --checkpoint cnn_c32_b3.pt
     python eval.py --model mlp --hidden-size 256 --games 20
 
