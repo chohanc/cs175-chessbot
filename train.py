@@ -1,77 +1,52 @@
-"""Train a shared DQN chess player through self-play."""
+"""
+command example:
+python train.py --games 100
+python train.py --checkpoint cnn_c32_b3.pt --games 100
+"""
 
+"""Train a shared DQN chess player through self-play."""
 from collections import Counter
-from pathlib import Path
 
 from chess_env import ChessEnv
-from player import CNNQNetwork, QNetwork, SelfLearningPlayer
-
-
-NUM_GAMES = 10
-MAX_PLIES = 500
-SAVE_EVERY = 5
-
-CNN_CHANNELS = 32
-CNN_BLOCKS = 3
-LEARNING_RATE = 1e-4
-BATCH_SIZE = 32
+from model_builder import build_player, checkpoint_path, model_variant, parse_args
 
 
 def main():
-    choice = input("Choose a model [cnn/mlp, default: cnn]: ").strip().lower()
-    num_games = int(input(f"Number of training games [default: {NUM_GAMES}]: ").strip() or NUM_GAMES)
-
-    if choice in ("", "cnn"):
-        model = CNNQNetwork(channels=CNN_CHANNELS, num_blocks=CNN_BLOCKS)
-        model_name = f"cnn_c{CNN_CHANNELS}_b{CNN_BLOCKS}"
-    elif choice == "mlp":
-        model = QNetwork()
-        model_name = "mlp"
-    else:
-        print("Please enter 'cnn' or 'mlp'.")
-        return
-
-    default_name = f"{model_name}_lr{LEARNING_RATE}_bs{BATCH_SIZE}.pt"
-    name = input(f"Checkpoint filename [default: {default_name}]: ").strip()
-    filename = Path(name or default_name)
-
-    player = SelfLearningPlayer(
-        model=model,
-        lr=LEARNING_RATE,
-        batch_size=BATCH_SIZE,
-    )
+    args, model = parse_args(training=True)
+    player = build_player(args, model)
+    filename = checkpoint_path(args, model_variant(model))
 
     if filename.is_file() and filename.stat().st_size > 0:
         player.load(filename)
-        # Use the learning rate selected above when continuing training.
-        player.optimizer.param_groups[0]["lr"] = LEARNING_RATE
+        for group in player.optimizer.param_groups:
+            group["lr"] = args.lr
         print(f"Resuming training from {filename}")
     else:
+        filename.parent.mkdir(parents=True, exist_ok=True)
         print(f"Starting a new training run. Checkpoint: {filename}")
 
     env = ChessEnv()
     results = Counter()
-
-    print(f"Model: {player.name}")
+    print(f"Model: {model_variant(model)}")
     print(f"Device: {player.device}")
-    print(f"Training games: {num_games}")
-    print(f"Learning rate: {LEARNING_RATE}")
-    print(f"Batch size: {BATCH_SIZE}")
-
-    # NEW: Display previous training progress
+    print(f"Training games: {args.games}")
+    print(f"Learning rate: {args.lr}")
+    print(f"Batch size: {args.batch_size}")
+    print(f"Search depth: {args.search_depth}")
     print(f"Previously trained games: {player.games_trained}")
     print(f"Previous training steps: {player.training_steps}")
 
-    for game in range(1, num_games + 1):
+    for game in range(1, args.games + 1):
         state = env.reset()
         losses = []
 
-        for ply in range(1, MAX_PLIES + 1):
+        for ply in range(1, args.max_plies + 1):
             legal_moves = env.get_legal_moves()
-            action = player.select_move(state, legal_moves, training=True)
+            action = player.select_move(
+                state, legal_moves, training=True, search_depth=args.search_depth
+            )
             next_state, reward, done = env.step(action)
-
-            capped = ply == MAX_PLIES and not done
+            capped = ply == args.max_plies and not done
             if capped:
                 reward = 0.0
 
@@ -83,25 +58,20 @@ def main():
             if done or capped:
                 result = env.get_result() if done else "capped"
                 break
-
             state = next_state
 
         player.finish_episode()
         results[result] += 1
-
         loss_text = f"{sum(losses) / len(losses):.5f}" if losses else "warming up"
         print(
-            f"Game {game}/{num_games} | "
-            f"total_games={player.games_trained} | "  # NEW
+            f"Game {game}/{args.games} | total_games={player.games_trained} | "
             f"result={result} | plies={ply} | "
             f"epsilon={player.epsilon:.3f} | loss={loss_text} | "
             f"results={dict(results)}"
         )
-
-        if game % SAVE_EVERY == 0 or game == num_games:
+        if game % args.save_every == 0 or game == args.games:
             player.save(filename)
 
-    # NEW: Display cumulative training progress
     print(f"Total games trained: {player.games_trained}")
     print(f"Total training steps: {player.training_steps}")
     print(f"Saved trained network to {filename}")

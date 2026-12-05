@@ -3,17 +3,26 @@
 Inputs: FEN chess position and a list of legal moves as UCI strings.
 Outputs: one legal move as a UCI string.
 Learning: shared-network, zero-sum Q-learning, replay, target network.
+Optional move selection: negamax with alpha-beta pruning and DQN leaf evaluation.
 """
 
 from collections import deque
 import random
+
 import chess
 import torch
 from torch import nn
+
 from copy import deepcopy
 
 
+DEFAULT_CHANNELS = 32
+DEFAULT_BLOCKS = 3
+DEFAULT_HIDDEN_SIZE = 128
+DEFAULT_BATCH_SIZE = 32
+DEFAULT_LR = 1e-4
 
+MATE_SCORE = 10000.0
 NUM_NORMAL_ACTIONS = 64 * 64
 
 PROMOTION_PATHS = (
@@ -103,14 +112,6 @@ def encode_board(fen):
     return x
 
 
-
-DEFAULT_CHANNELS = 32
-DEFAULT_BLOCKS = 3
-DEFAULT_HIDDEN_SIZE = 128
-
-DEFAULT_LR = 1e-4
-DEFAULT_BATCH_SIZE = 32
-
 class ResidualBlock(nn.Module):
     """Refine board features while preserving the input through a skip connection."""
 
@@ -162,7 +163,7 @@ class CNNQNetwork(nn.Module):
 class QNetwork(nn.Module):
     """Small MLP producing one Q-value per possible action."""
 
-    def __init__(self, hidden_size: int = DEFAULT_HIDDEN_SIZE):
+    def __init__(self, hidden_size=DEFAULT_HIDDEN_SIZE):
         super().__init__()
         self.hidden_size = hidden_size
         self.layers = nn.Sequential(
@@ -177,11 +178,10 @@ class QNetwork(nn.Module):
     def forward(self, states):
         return self.layers(states)
 
-
 class SelfLearningPlayer:
-    def __init__(self, gamma=0.99, lr=1e-4, epsilon=1.0,
+    def __init__(self, gamma=0.99, lr=DEFAULT_LR, epsilon=1.0,
                  epsilon_min=0.05, epsilon_decay=0.995,
-                 batch_size=32, memory_size=50_000, warmup=256,
+                 batch_size=DEFAULT_BATCH_SIZE, memory_size=50_000, warmup=256,
                  target_update_every=250, device=None,
                  *, model=None):
         self.device = torch.device(
@@ -212,13 +212,88 @@ class SelfLearningPlayer:
         self.training_steps = 0
         self.games_trained = 0
 
-    def select_move(self, state, legal_moves, training=True):
-        """Select a legal UCI move; exploration occurs only in training mode."""
+    def evaluate_position(self, board):
+        """Return a score from the perspective of the player to move.
+
+        At nonterminal leaves, approximate V(s) by the highest legal DQN Q(s, a).
+        This is a heuristic, not a separately trained state-value network.
+        """
+        if board.is_checkmate():
+            return -MATE_SCORE
+        if board.is_game_over(claim_draw=True):
+            return 0.0
+
+        with torch.no_grad():
+            x = encode_board(board.fen()).unsqueeze(0).to(self.device)
+            q_values = self.model(x)[0]
+            legal_ids = [move_to_id(move.uci()) for move in board.legal_moves]
+            return q_values[legal_ids].max().item()
+
+    @staticmethod
+    def order_moves(board, moves):
+        """Search checks, captures, and promotions first to improve pruning."""
+        return sorted(moves, key=lambda move: (
+            board.gives_check(move), board.is_capture(move),
+            move.promotion is not None
+        ), reverse=True)
+
+    def alpha_beta(self, board, depth, alpha, beta):
+        """Negamax alpha-beta. Returned score favors the side to move."""
+        if depth == 0:
+            return self.evaluate_position(board)
+        if board.is_checkmate():
+            return -MATE_SCORE - depth  # Faster checkmates are preferable.
+        if board.is_game_over(claim_draw=True):
+            return 0.0
+
+        best = float("-inf")
+        for move in self.order_moves(board, list(board.legal_moves)):
+            board.push(move)
+            try:
+                score = -self.alpha_beta(board, depth - 1, -beta, -alpha)
+            finally:
+                board.pop()
+            best = max(best, score)
+            alpha = max(alpha, best)
+            if alpha >= beta:
+                break
+        return best
+
+    def search_move(self, state, legal_moves, depth):
+        """Find the best root move using DQN leaf values and alpha-beta search."""
+        if depth < 1:
+            raise ValueError("Search depth must be at least 1")
+        board = chess.Board(state)
+        moves = [chess.Move.from_uci(move) for move in legal_moves]
+        best_move = None
+        best_score = float("-inf")
+        alpha, beta = float("-inf"), float("inf")
+
+        for move in self.order_moves(board, moves):
+            board.push(move)
+            try:
+                score = -self.alpha_beta(board, depth - 1, -beta, -alpha)
+            finally:
+                board.pop()
+            if score > best_score:
+                best_score, best_move = score, move
+            alpha = max(alpha, best_score)
+        return best_move.uci()
+
+    def select_move(self, state, legal_moves, training=True, search_depth=0):
+        """Choose a legal move with optional alpha-beta search (0 = pure DQN).
+
+        Epsilon-greedy exploration still takes precedence during training.
+        """
         if not legal_moves:
             raise ValueError("No legal moves are available")
+        if search_depth < 0:
+            raise ValueError("Search depth cannot be negative")
 
         if training and random.random() < self.epsilon:
             return random.choice(legal_moves)
+        if search_depth > 0:
+            return self.search_move(state, legal_moves, search_depth)
 
         with torch.no_grad():
             x = encode_board(state).unsqueeze(0).to(self.device)
@@ -233,6 +308,7 @@ class SelfLearningPlayer:
 
     def train_step(self):
         """Learn from one random replay batch; returns loss or None if warming up."""
+
 
         if not self.memory:
             return None
@@ -302,7 +378,13 @@ class SelfLearningPlayer:
         self.games_trained += 1
 
     def save(self, path="chess_dqn.pt"):
+        config = {}
+        if isinstance(self.model, CNNQNetwork):
+            config = dict(model="cnn", channels=self.model.channels, blocks=self.model.num_blocks)
+        elif isinstance(self.model, QNetwork):
+            config = dict(model="mlp", hidden_size=self.model.hidden_size)
         torch.save({
+            "model_config": config,
             "model": self.model.state_dict(),
             "optimizer": self.optimizer.state_dict(),
             "epsilon": self.epsilon,
@@ -316,7 +398,6 @@ class SelfLearningPlayer:
         # Load only files you trust. The checkpoint should be one you saved.
         checkpoint = torch.load(path, map_location=self.device, weights_only=True)
         self.model.load_state_dict(checkpoint["model"])
-        #self.target_model.load_state_dict(self.model.state_dict())
         target_state = checkpoint.get("target_model", checkpoint["model"])
         self.target_model.load_state_dict(target_state)
         self.optimizer.load_state_dict(checkpoint["optimizer"])
