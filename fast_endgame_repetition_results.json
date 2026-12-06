@@ -1,0 +1,1524 @@
+{
+  "selected_weights": [
+    48,
+    24
+  ],
+  "defender_can_claim_draw": true,
+  "train": [],
+  "test": [
+    {
+      "weights": [
+        0,
+        0
+      ],
+      "avoid_repetition": false,
+      "mates": 12,
+      "mean_capped_moves": 29.03125,
+      "games": [
+        {
+          "piece": "queen",
+          "fen": "8/2Q5/8/6K1/8/3k4/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/1q6/4k3/K7/8/8/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 7
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/8/8/8/1k4K1/6Q1/8 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 10
+        },
+        {
+          "piece": "queen",
+          "fen": "3q4/8/8/2K2k2/8/8/8/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 11
+        },
+        {
+          "piece": "queen",
+          "fen": "8/4Q3/8/1k6/8/8/8/3K4 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 6
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/8/8/8/1q6/8/K6k b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 10
+        },
+        {
+          "piece": "queen",
+          "fen": "8/6k1/8/8/8/4K3/2Q5/8 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 8
+        },
+        {
+          "piece": "queen",
+          "fen": "8/2q5/8/8/1k4K1/8/8/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 14
+        },
+        {
+          "piece": "queen",
+          "fen": "8/3k4/Q7/8/8/3K4/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 13
+        },
+        {
+          "piece": "queen",
+          "fen": "6K1/8/8/6k1/8/8/8/2q5 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 4
+        },
+        {
+          "piece": "queen",
+          "fen": "6K1/8/7k/8/4Q3/8/8/8 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 11
+        },
+        {
+          "piece": "queen",
+          "fen": "6q1/8/8/K7/8/8/6k1/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 12
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/8/8/8/5k2/8/K1Q5 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 10
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/2K5/8/8/6q1/8/5k2 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 12
+        },
+        {
+          "piece": "queen",
+          "fen": "3k4/8/8/8/6Q1/6K1/8/8 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 14
+        },
+        {
+          "piece": "queen",
+          "fen": "8/5k2/8/6q1/8/8/1K6/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 11
+        },
+        {
+          "piece": "rook",
+          "fen": "8/5K2/8/8/7R/8/6k1/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 17
+        },
+        {
+          "piece": "rook",
+          "fen": "7K/8/8/8/8/4k3/5r2/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 6
+        },
+        {
+          "piece": "rook",
+          "fen": "k7/8/8/5K2/4R3/8/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "rook",
+          "fen": "8/3r1k2/8/8/6K1/8/8/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 9
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/8/8/4K3/8/R7/1k6 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 7
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/2K5/7k/r7/8/8/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 14
+        },
+        {
+          "piece": "rook",
+          "fen": "8/5K2/8/8/2R5/8/8/k7 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 12
+        },
+        {
+          "piece": "rook",
+          "fen": "r7/8/2k5/8/8/8/2K5/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 9
+        },
+        {
+          "piece": "rook",
+          "fen": "5K2/8/8/8/8/1R6/8/4k3 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 11
+        },
+        {
+          "piece": "rook",
+          "fen": "6k1/5r2/8/8/7K/8/8/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 10
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/8/6k1/8/5R2/4K3/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 13
+        },
+        {
+          "piece": "rook",
+          "fen": "7K/8/3k4/8/8/8/1r6/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 7
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/1R6/8/8/8/2K4k/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 20
+        },
+        {
+          "piece": "rook",
+          "fen": "8/k7/5r2/8/8/8/8/4K3 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 13
+        },
+        {
+          "piece": "rook",
+          "fen": "2R5/k3K3/8/8/8/8/8/8 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 7
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/2k5/8/7r/8/3K4/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 11
+        }
+      ]
+    },
+    {
+      "weights": [
+        0,
+        0
+      ],
+      "avoid_repetition": true,
+      "mates": 27,
+      "mean_capped_moves": 21.71875,
+      "games": [
+        {
+          "piece": "queen",
+          "fen": "8/2Q5/8/6K1/8/3k4/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/1q6/4k3/K7/8/8/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 26
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/8/8/8/1k4K1/6Q1/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 13
+        },
+        {
+          "piece": "queen",
+          "fen": "3q4/8/8/2K2k2/8/8/8/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 24
+        },
+        {
+          "piece": "queen",
+          "fen": "8/4Q3/8/1k6/8/8/8/3K4 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 6
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/8/8/8/1q6/8/K6k b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 27
+        },
+        {
+          "piece": "queen",
+          "fen": "8/6k1/8/8/8/4K3/2Q5/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 17
+        },
+        {
+          "piece": "queen",
+          "fen": "8/2q5/8/8/1k4K1/8/8/8 b - - 0 1",
+          "result": "cap",
+          "termination": "ply_cap",
+          "moves": 40
+        },
+        {
+          "piece": "queen",
+          "fen": "8/3k4/Q7/8/8/3K4/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 13
+        },
+        {
+          "piece": "queen",
+          "fen": "6K1/8/8/6k1/8/8/8/2q5 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 4
+        },
+        {
+          "piece": "queen",
+          "fen": "6K1/8/7k/8/4Q3/8/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 28
+        },
+        {
+          "piece": "queen",
+          "fen": "6q1/8/8/K7/8/8/6k1/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 28
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/8/8/8/5k2/8/K1Q5 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 10
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/2K5/8/8/6q1/8/5k2 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 29
+        },
+        {
+          "piece": "queen",
+          "fen": "3k4/8/8/8/6Q1/6K1/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 26
+        },
+        {
+          "piece": "queen",
+          "fen": "8/5k2/8/6q1/8/8/1K6/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 30
+        },
+        {
+          "piece": "rook",
+          "fen": "8/5K2/8/8/7R/8/6k1/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 17
+        },
+        {
+          "piece": "rook",
+          "fen": "7K/8/8/8/8/4k3/5r2/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 6
+        },
+        {
+          "piece": "rook",
+          "fen": "k7/8/8/5K2/4R3/8/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "rook",
+          "fen": "8/3r1k2/8/8/6K1/8/8/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 29
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/8/8/4K3/8/R7/1k6 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 16
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/2K5/7k/r7/8/8/8 b - - 0 1",
+          "result": "cap",
+          "termination": "ply_cap",
+          "moves": 40
+        },
+        {
+          "piece": "rook",
+          "fen": "8/5K2/8/8/2R5/8/8/k7 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 19
+        },
+        {
+          "piece": "rook",
+          "fen": "r7/8/2k5/8/8/8/2K5/8 b - - 0 1",
+          "result": "cap",
+          "termination": "ply_cap",
+          "moves": 40
+        },
+        {
+          "piece": "rook",
+          "fen": "5K2/8/8/8/8/1R6/8/4k3 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 11
+        },
+        {
+          "piece": "rook",
+          "fen": "6k1/5r2/8/8/7K/8/8/8 b - - 0 1",
+          "result": "cap",
+          "termination": "ply_cap",
+          "moves": 40
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/8/6k1/8/5R2/4K3/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 13
+        },
+        {
+          "piece": "rook",
+          "fen": "7K/8/3k4/8/8/8/1r6/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 32
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/1R6/8/8/8/2K4k/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 20
+        },
+        {
+          "piece": "rook",
+          "fen": "8/k7/5r2/8/8/8/8/4K3 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 13
+        },
+        {
+          "piece": "rook",
+          "fen": "2R5/k3K3/8/8/8/8/8/8 w - - 0 1",
+          "result": "cap",
+          "termination": "ply_cap",
+          "moves": 40
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/2k5/8/7r/8/3K4/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 22
+        }
+      ]
+    },
+    {
+      "weights": [
+        48,
+        24
+      ],
+      "avoid_repetition": false,
+      "mates": 20,
+      "mean_capped_moves": 19.9375,
+      "games": [
+        {
+          "piece": "queen",
+          "fen": "8/2Q5/8/6K1/8/3k4/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 6
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/1q6/4k3/K7/8/8/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 4
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/8/8/8/1k4K1/6Q1/8 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 11
+        },
+        {
+          "piece": "queen",
+          "fen": "3q4/8/8/2K2k2/8/8/8/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "queen",
+          "fen": "8/4Q3/8/1k6/8/8/8/3K4 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 12
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/8/8/8/1q6/8/K6k b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 7
+        },
+        {
+          "piece": "queen",
+          "fen": "8/6k1/8/8/8/4K3/2Q5/8 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 10
+        },
+        {
+          "piece": "queen",
+          "fen": "8/2q5/8/8/1k4K1/8/8/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 12
+        },
+        {
+          "piece": "queen",
+          "fen": "8/3k4/Q7/8/8/3K4/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "queen",
+          "fen": "6K1/8/8/6k1/8/8/8/2q5 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 3
+        },
+        {
+          "piece": "queen",
+          "fen": "6K1/8/7k/8/4Q3/8/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 4
+        },
+        {
+          "piece": "queen",
+          "fen": "6q1/8/8/K7/8/8/6k1/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 7
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/8/8/8/5k2/8/K1Q5 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 12
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/2K5/8/8/6q1/8/5k2 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 9
+        },
+        {
+          "piece": "queen",
+          "fen": "3k4/8/8/8/6Q1/6K1/8/8 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 10
+        },
+        {
+          "piece": "queen",
+          "fen": "8/5k2/8/6q1/8/8/1K6/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "rook",
+          "fen": "8/5K2/8/8/7R/8/6k1/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 11
+        },
+        {
+          "piece": "rook",
+          "fen": "7K/8/8/8/8/4k3/5r2/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 11
+        },
+        {
+          "piece": "rook",
+          "fen": "k7/8/8/5K2/4R3/8/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 6
+        },
+        {
+          "piece": "rook",
+          "fen": "8/3r1k2/8/8/6K1/8/8/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 6
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/8/8/4K3/8/R7/1k6 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 7
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/2K5/7k/r7/8/8/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 14
+        },
+        {
+          "piece": "rook",
+          "fen": "8/5K2/8/8/2R5/8/8/k7 w - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 9
+        },
+        {
+          "piece": "rook",
+          "fen": "r7/8/2k5/8/8/8/2K5/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 13
+        },
+        {
+          "piece": "rook",
+          "fen": "5K2/8/8/8/8/1R6/8/4k3 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 14
+        },
+        {
+          "piece": "rook",
+          "fen": "6k1/5r2/8/8/7K/8/8/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/8/6k1/8/5R2/4K3/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "rook",
+          "fen": "7K/8/3k4/8/8/8/1r6/8 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 8
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/1R6/8/8/8/2K4k/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 10
+        },
+        {
+          "piece": "rook",
+          "fen": "8/k7/5r2/8/8/8/8/4K3 b - - 0 1",
+          "result": "draw",
+          "termination": "THREEFOLD_REPETITION",
+          "moves": 15
+        },
+        {
+          "piece": "rook",
+          "fen": "2R5/k3K3/8/8/8/8/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/2k5/8/7r/8/3K4/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 12
+        }
+      ]
+    },
+    {
+      "weights": [
+        48,
+        24
+      ],
+      "avoid_repetition": true,
+      "mates": 32,
+      "mean_capped_moves": 12.3125,
+      "games": [
+        {
+          "piece": "queen",
+          "fen": "8/2Q5/8/6K1/8/3k4/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 6
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/1q6/4k3/K7/8/8/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 4
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/8/8/8/1k4K1/6Q1/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 27
+        },
+        {
+          "piece": "queen",
+          "fen": "3q4/8/8/2K2k2/8/8/8/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "queen",
+          "fen": "8/4Q3/8/1k6/8/8/8/3K4 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 26
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/8/8/8/1q6/8/K6k b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 7
+        },
+        {
+          "piece": "queen",
+          "fen": "8/6k1/8/8/8/4K3/2Q5/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 29
+        },
+        {
+          "piece": "queen",
+          "fen": "8/2q5/8/8/1k4K1/8/8/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 9
+        },
+        {
+          "piece": "queen",
+          "fen": "8/3k4/Q7/8/8/3K4/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 17
+        },
+        {
+          "piece": "queen",
+          "fen": "6K1/8/8/6k1/8/8/8/2q5 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 4
+        },
+        {
+          "piece": "queen",
+          "fen": "6K1/8/7k/8/4Q3/8/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 4
+        },
+        {
+          "piece": "queen",
+          "fen": "6q1/8/8/K7/8/8/6k1/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/8/8/8/5k2/8/K1Q5 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 9
+        },
+        {
+          "piece": "queen",
+          "fen": "8/8/2K5/8/8/6q1/8/5k2 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 10
+        },
+        {
+          "piece": "queen",
+          "fen": "3k4/8/8/8/6Q1/6K1/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 7
+        },
+        {
+          "piece": "queen",
+          "fen": "8/5k2/8/6q1/8/8/1K6/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 26
+        },
+        {
+          "piece": "rook",
+          "fen": "8/5K2/8/8/7R/8/6k1/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 11
+        },
+        {
+          "piece": "rook",
+          "fen": "7K/8/8/8/8/4k3/5r2/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 11
+        },
+        {
+          "piece": "rook",
+          "fen": "k7/8/8/5K2/4R3/8/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 6
+        },
+        {
+          "piece": "rook",
+          "fen": "8/3r1k2/8/8/6K1/8/8/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 6
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/8/8/4K3/8/R7/1k6 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 16
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/2K5/7k/r7/8/8/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 24
+        },
+        {
+          "piece": "rook",
+          "fen": "8/5K2/8/8/2R5/8/8/k7 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 11
+        },
+        {
+          "piece": "rook",
+          "fen": "r7/8/2k5/8/8/8/2K5/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 17
+        },
+        {
+          "piece": "rook",
+          "fen": "5K2/8/8/8/8/1R6/8/4k3 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 14
+        },
+        {
+          "piece": "rook",
+          "fen": "6k1/5r2/8/8/7K/8/8/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/8/6k1/8/5R2/4K3/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 8
+        },
+        {
+          "piece": "rook",
+          "fen": "7K/8/3k4/8/8/8/1r6/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 13
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/1R6/8/8/8/2K4k/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 10
+        },
+        {
+          "piece": "rook",
+          "fen": "8/k7/5r2/8/8/8/8/4K3 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 16
+        },
+        {
+          "piece": "rook",
+          "fen": "2R5/k3K3/8/8/8/8/8/8 w - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 10
+        },
+        {
+          "piece": "rook",
+          "fen": "8/8/2k5/8/7r/8/3K4/8 b - - 0 1",
+          "result": "mate",
+          "termination": "CHECKMATE",
+          "moves": 12
+        }
+      ]
+    }
+  ],
+  "defender_nodes": 2000,
+  "ply_cap": 80,
+  "final_check": {
+    "seconds": 0.1,
+    "weights": [
+      48,
+      24
+    ],
+    "avoid_repetition": true,
+    "mates": 80,
+    "mean_capped_moves": 10.7375,
+    "games": [
+      {
+        "piece": "queen",
+        "fen": "5Q2/8/8/8/7k/8/8/4K3 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 4
+      },
+      {
+        "piece": "queen",
+        "fen": "2K5/8/5k2/8/8/8/8/1q6 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 4
+      },
+      {
+        "piece": "queen",
+        "fen": "8/k7/8/7Q/8/4K3/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 27
+      },
+      {
+        "piece": "queen",
+        "fen": "k4K2/2q5/8/8/8/8/8/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 7
+      },
+      {
+        "piece": "queen",
+        "fen": "8/5k2/7Q/6K1/8/8/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 4
+      },
+      {
+        "piece": "queen",
+        "fen": "8/8/1K6/5q2/8/8/2k5/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 26
+      },
+      {
+        "piece": "queen",
+        "fen": "8/8/2Q5/8/4K3/8/8/7k w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 3
+      },
+      {
+        "piece": "queen",
+        "fen": "8/8/8/5k1q/8/8/8/4K3 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 7
+      },
+      {
+        "piece": "queen",
+        "fen": "7k/8/7K/8/8/8/7Q/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 1
+      },
+      {
+        "piece": "queen",
+        "fen": "q7/3k4/8/8/8/8/3K4/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 7
+      },
+      {
+        "piece": "queen",
+        "fen": "8/8/2Q5/1K5k/8/8/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 7
+      },
+      {
+        "piece": "queen",
+        "fen": "7k/8/8/7K/8/8/5q2/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 6
+      },
+      {
+        "piece": "queen",
+        "fen": "8/8/2K5/6Q1/8/8/1k6/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 24
+      },
+      {
+        "piece": "queen",
+        "fen": "K7/4q3/8/6k1/8/8/8/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 4
+      },
+      {
+        "piece": "queen",
+        "fen": "8/8/Q7/8/8/5K2/7k/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 2
+      },
+      {
+        "piece": "queen",
+        "fen": "5K2/8/8/8/6k1/8/8/3q4 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 4
+      },
+      {
+        "piece": "queen",
+        "fen": "8/K7/8/2k5/8/1Q6/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 5
+      },
+      {
+        "piece": "queen",
+        "fen": "8/8/8/8/8/8/2q4k/4K3 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 2
+      },
+      {
+        "piece": "queen",
+        "fen": "1k6/6K1/8/2Q5/8/8/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 24
+      },
+      {
+        "piece": "queen",
+        "fen": "8/5K2/8/8/q7/8/4k3/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 29
+      },
+      {
+        "piece": "queen",
+        "fen": "4k3/6K1/8/8/8/5Q2/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 6
+      },
+      {
+        "piece": "queen",
+        "fen": "8/8/8/8/K3k3/8/8/7q b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 6
+      },
+      {
+        "piece": "queen",
+        "fen": "8/8/8/4Q3/k5K1/8/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 8
+      },
+      {
+        "piece": "queen",
+        "fen": "3k4/8/4K3/8/8/8/2q5/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 5
+      },
+      {
+        "piece": "queen",
+        "fen": "8/4K3/8/8/6Q1/1k6/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 28
+      },
+      {
+        "piece": "queen",
+        "fen": "8/8/1K6/8/q7/4k3/8/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 7
+      },
+      {
+        "piece": "queen",
+        "fen": "8/Q7/8/8/2k5/8/8/7K w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 11
+      },
+      {
+        "piece": "queen",
+        "fen": "8/3K4/8/8/5q2/8/8/5k2 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 8
+      },
+      {
+        "piece": "queen",
+        "fen": "4Q3/8/8/8/1k6/8/8/3K4 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 6
+      },
+      {
+        "piece": "queen",
+        "fen": "8/8/8/4q3/8/K7/3k4/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 3
+      },
+      {
+        "piece": "queen",
+        "fen": "8/5k2/8/8/8/6Q1/8/5K2 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 30
+      },
+      {
+        "piece": "queen",
+        "fen": "6K1/8/8/8/1q4k1/8/8/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 4
+      },
+      {
+        "piece": "queen",
+        "fen": "8/2K3Q1/8/8/8/8/4k3/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 7
+      },
+      {
+        "piece": "queen",
+        "fen": "8/8/8/5k2/8/8/5K2/q7 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 24
+      },
+      {
+        "piece": "queen",
+        "fen": "8/8/8/4K3/k7/6Q1/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 6
+      },
+      {
+        "piece": "queen",
+        "fen": "5K2/8/8/8/4k3/8/8/2q5 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 5
+      },
+      {
+        "piece": "queen",
+        "fen": "8/5Q2/5K1k/8/8/8/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 1
+      },
+      {
+        "piece": "queen",
+        "fen": "5q2/8/1K6/8/3k4/8/8/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 23
+      },
+      {
+        "piece": "queen",
+        "fen": "1k6/8/8/8/8/1K6/8/1Q6 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 22
+      },
+      {
+        "piece": "queen",
+        "fen": "q7/k7/8/8/8/1K6/8/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 6
+      },
+      {
+        "piece": "rook",
+        "fen": "8/8/2R5/8/8/8/4K2k/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 3
+      },
+      {
+        "piece": "rook",
+        "fen": "8/4r3/3k2K1/8/8/8/8/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 5
+      },
+      {
+        "piece": "rook",
+        "fen": "8/8/8/4R3/3K4/8/7k/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 8
+      },
+      {
+        "piece": "rook",
+        "fen": "2K5/8/8/8/8/7k/6r1/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 19
+      },
+      {
+        "piece": "rook",
+        "fen": "4K3/8/8/4R3/8/3k4/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 19
+      },
+      {
+        "piece": "rook",
+        "fen": "2r1k3/8/8/8/8/5K2/8/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 13
+      },
+      {
+        "piece": "rook",
+        "fen": "8/8/8/1R6/2K5/8/8/7k w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 7
+      },
+      {
+        "piece": "rook",
+        "fen": "8/8/8/8/4k2K/8/8/1r6 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 3
+      },
+      {
+        "piece": "rook",
+        "fen": "4k3/5R2/8/8/8/8/6K1/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 12
+      },
+      {
+        "piece": "rook",
+        "fen": "8/2K5/8/8/6r1/8/6k1/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 16
+      },
+      {
+        "piece": "rook",
+        "fen": "8/1R6/8/8/8/7k/1K6/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 13
+      },
+      {
+        "piece": "rook",
+        "fen": "8/5K2/8/8/1r6/8/8/2k5 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 10
+      },
+      {
+        "piece": "rook",
+        "fen": "8/8/8/8/2k5/6K1/4R3/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 16
+      },
+      {
+        "piece": "rook",
+        "fen": "5k2/8/8/8/7r/6K1/8/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 10
+      },
+      {
+        "piece": "rook",
+        "fen": "5k2/8/8/8/8/8/8/3K2R1 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 17
+      },
+      {
+        "piece": "rook",
+        "fen": "8/5k2/5r2/8/8/3K4/8/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 9
+      },
+      {
+        "piece": "rook",
+        "fen": "8/5K2/8/5k2/8/R7/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 8
+      },
+      {
+        "piece": "rook",
+        "fen": "8/8/8/8/2k5/2r5/3K4/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 7
+      },
+      {
+        "piece": "rook",
+        "fen": "8/1k6/8/8/8/1K6/6R1/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 10
+      },
+      {
+        "piece": "rook",
+        "fen": "7k/8/8/8/8/4K3/8/2r5 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 17
+      },
+      {
+        "piece": "rook",
+        "fen": "8/8/8/8/2K1R3/8/6k1/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 8
+      },
+      {
+        "piece": "rook",
+        "fen": "7k/8/1K6/8/8/8/7r/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 11
+      },
+      {
+        "piece": "rook",
+        "fen": "8/8/1RK5/8/7k/8/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 14
+      },
+      {
+        "piece": "rook",
+        "fen": "7K/8/1k6/8/8/8/6r1/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 9
+      },
+      {
+        "piece": "rook",
+        "fen": "8/1k6/8/5K2/8/4R3/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 5
+      },
+      {
+        "piece": "rook",
+        "fen": "8/8/8/8/8/8/r1k5/4K3 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 6
+      },
+      {
+        "piece": "rook",
+        "fen": "6R1/8/8/8/8/4k3/8/4K3 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 8
+      },
+      {
+        "piece": "rook",
+        "fen": "8/8/8/k7/8/7K/2r5/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 15
+      },
+      {
+        "piece": "rook",
+        "fen": "8/4K3/8/8/8/5k2/7R/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 6
+      },
+      {
+        "piece": "rook",
+        "fen": "3r4/2K2k2/8/8/8/8/8/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 11
+      },
+      {
+        "piece": "rook",
+        "fen": "2K5/8/8/8/4R3/8/6k1/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 12
+      },
+      {
+        "piece": "rook",
+        "fen": "5k2/8/8/1r6/8/8/4K3/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 16
+      },
+      {
+        "piece": "rook",
+        "fen": "8/8/8/8/6k1/8/4R3/2K5 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 11
+      },
+      {
+        "piece": "rook",
+        "fen": "8/3k3r/8/8/8/8/5K2/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 17
+      },
+      {
+        "piece": "rook",
+        "fen": "8/3R4/8/7k/8/6K1/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 11
+      },
+      {
+        "piece": "rook",
+        "fen": "K7/8/6k1/8/7r/8/8/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 23
+      },
+      {
+        "piece": "rook",
+        "fen": "8/7k/4R3/8/8/1K6/8/8 w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 10
+      },
+      {
+        "piece": "rook",
+        "fen": "3K4/8/7k/8/1r6/8/8/8 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 10
+      },
+      {
+        "piece": "rook",
+        "fen": "8/8/8/1K6/8/3R4/8/7k w - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 9
+      },
+      {
+        "piece": "rook",
+        "fen": "8/2r5/8/8/8/6K1/8/5k2 b - - 0 1",
+        "result": "mate",
+        "termination": "CHECKMATE",
+        "moves": 12
+      }
+    ]
+  }
+}

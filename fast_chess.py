@@ -1,6 +1,7 @@
 """Time-bounded chess search with a trained, tapered piece-square evaluator."""
 
 from collections import Counter
+from functools import lru_cache
 import time
 
 import chess
@@ -12,6 +13,7 @@ BISHOP_PAIR = 384
 OPEN_ROOK, HALF_OPEN_ROOK, DOUBLED, ISOLATED, SHIELD = range(385, 390)
 PASSED = 390
 TEMPO = 398
+ENDGAME_WEIGHTS = (48, 24)
 MATE = 30_000
 INFINITY = 32_000
 FILES = chess.BB_FILES
@@ -31,30 +33,40 @@ def phase(board):
                + 2 * board.rooks.bit_count() + 4 * board.queens.bit_count())
 
 
+@lru_cache(maxsize=8192)
+def pawn_structure(own_pawns, their_pawns, color):
+    result = []
+    flip = 0 if color else 56
+    for square in chess.scan_forward(own_pawns):
+        file = chess.square_file(square)
+        if (own_pawns & FILES[file]).bit_count() > 1:
+            result.append(DOUBLED)
+        if not own_pawns & FILE_NEIGHBORS[file]:
+            result.append(ISOLATED)
+        if not their_pawns & PASSED_MASKS[color][square]:
+            result.append(PASSED + chess.square_rank(square ^ flip))
+    return tuple(result)
+
+
 def features(board):
     """Sparse, signed features from White's perspective."""
+    pieces = (board.pawns, board.knights, board.bishops, board.rooks, board.queens, board.kings)
     for color, sign in ((chess.WHITE, 1), (chess.BLACK, -1)):
         own = board.occupied_co[color]
         own_pawns = board.pawns & own
         their_pawns = board.pawns & board.occupied_co[not color]
         flip = 0 if color == chess.WHITE else 56
-        for square in chess.scan_forward(own):
-            piece = board.piece_type_at(square)
-            yield (piece - 1) * 64 + (square ^ flip), sign
+        for index, mask in enumerate(pieces):
+            for square in chess.scan_forward(mask & own):
+                yield index * 64 + (square ^ flip), sign
         if (board.bishops & own).bit_count() >= 2:
             yield BISHOP_PAIR, sign
         for square in chess.scan_forward(board.rooks & own):
             file_mask = FILES[chess.square_file(square)]
             if not own_pawns & file_mask:
                 yield HALF_OPEN_ROOK if their_pawns & file_mask else OPEN_ROOK, sign
-        for square in chess.scan_forward(own_pawns):
-            file = chess.square_file(square)
-            if (own_pawns & FILES[file]).bit_count() > 1:
-                yield DOUBLED, sign
-            if not own_pawns & FILE_NEIGHBORS[file]:
-                yield ISOLATED, sign
-            if not their_pawns & PASSED_MASKS[color][square]:
-                yield PASSED + chess.square_rank(square ^ flip), sign
+        for index in pawn_structure(own_pawns, their_pawns, color):
+            yield index, sign
         king = board.king(color)
         home_ranks = chess.BB_RANKS[0] | chess.BB_RANKS[1] if color else chess.BB_RANKS[6] | chess.BB_RANKS[7]
         if chess.BB_SQUARES[king] & home_ranks:
@@ -98,17 +110,26 @@ def material_prior():
 
 
 class TaperedEvaluator:
-    def __init__(self, weights):
-        self.mid, self.end = weights
+    def __init__(self, weights, *, endgame_weights=None):
+        mid, end = weights
+        self.endgame_weights = endgame_weights
+        # Precompute the unrounded blend and divide once after adding the features.
+        self.tables = tuple(tuple(a * stage + b * (24 - stage) for a, b in zip(mid, end, strict=True))
+                            for stage in range(25))
 
     def __call__(self, board):
-        middle, ending = 0, 0
-        mid, end = self.mid, self.end
-        for feature, sign in features(board):
-            middle += mid[feature] * sign
-            ending += end[feature] * sign
-        stage = phase(board)
-        score = (middle * stage + ending * (24 - stage)) // 24
+        table = self.tables[phase(board)]
+        score = sum(table[feature] * sign for feature, sign in features(board)) // 24
+        if self.endgame_weights and board.occupied.bit_count() == 3 and (board.queens | board.rooks):
+            # Drive the defending king toward a corner and bring the attacking king closer.
+            stronger = bool(board.occupied_co[chess.WHITE] & (board.queens | board.rooks))
+            enemy = board.king(not stronger)
+            file, rank = chess.square_file(enemy), chess.square_rank(enemy)
+            edge = (abs(2 * file - 7) + abs(2 * rank - 7)) // 2
+            distance = 7 - chess.square_distance(board.king(stronger), enemy)
+            edge_weight, distance_weight = self.endgame_weights
+            bonus = edge_weight * edge + distance_weight * distance
+            score += bonus if stronger else -bonus
         return score if board.turn else -score
 
 
@@ -138,9 +159,14 @@ class OutOfTime(Exception):
 class FastSearch:
     """Iterative negamax with ordered moves, quiescence and automatic draws."""
 
-    def __init__(self, evaluator, seconds=0.1):
+    def __init__(self, evaluator, seconds=0.1, *, move_ranker=None, move_scorer=None,
+                 use_partial_iteration=False, avoid_endgame_repetition=False):
         self.evaluator = evaluator
         self.seconds = seconds
+        self.move_ranker = move_ranker
+        self.move_scorer = move_scorer
+        self.use_partial_iteration = use_partial_iteration
+        self.avoid_endgame_repetition = avoid_endgame_repetition
 
     def tick(self):
         self.nodes += 1
@@ -165,6 +191,9 @@ class FastSearch:
                 return 10_000
             return self.history.get((board.turn, move), 0)
 
+        if ply == 0 and self.move_ranker is not None:
+            return sorted(moves, key=lambda move: (move == first, self.root_scores[move],
+                                                   priority(move)), reverse=True)
         return sorted(moves, key=priority, reverse=True)
 
     def child(self, board, move, depth, alpha, beta, ply, qdepth):
@@ -177,6 +206,14 @@ class FastSearch:
             self.repetitions[key] -= 1
             board.pop()
 
+    def static_score(self, board, key):
+        if self.score_cache is None:
+            return self.evaluator(board)
+        score = self.score_cache.get(key)
+        if score is None:
+            score = self.score_cache[key] = self.evaluator(board)
+        return score
+
     def search(self, board, key, depth, alpha, beta, ply, qdepth):
         self.tick()
         checked = board.is_check()
@@ -184,17 +221,22 @@ class FastSearch:
         first = next(legal, None)
         if first is None:
             return -MATE + ply if checked else 0
-        if board.halfmove_clock >= 150 or self.repetitions[key] >= 5 or board.is_insufficient_material():
+        repetitions = self.repetitions[key]
+        if board.halfmove_clock >= 150 or repetitions >= 5 or board.is_insufficient_material():
+            return 0
+        if (self.avoid_endgame_repetition and repetitions >= 3 and board.occupied.bit_count() == 3
+                and (board.queens | board.rooks)):
+            # In these won endgames, assume that the defender claims an available draw.
             return 0
 
         best = -INFINITY
         if depth == 0:
             if qdepth <= 0:
-                return self.evaluator(board)
+                return self.static_score(board, key)
             if checked:
                 moves = [first, *legal]
             else:
-                best = self.evaluator(board)
+                best = self.static_score(board, key)
                 if best >= beta:
                     return best
                 alpha = max(alpha, best)
@@ -227,27 +269,44 @@ class FastSearch:
     def select_move(self, state, legal_moves, training=False, search_depth=0):
         if not legal_moves:
             raise ValueError("No legal moves are available")
-        board = state.copy() if isinstance(state, chess.Board) else chess.Board(state)
+        history = state if isinstance(state, chess.Board) else chess.Board(state)
+        board = history.copy(stack=False)
         key = position_key(board)
         self.deadline = time.perf_counter() + self.seconds
-        self.repetitions = repetitions_from(board)
+        self.repetitions = repetitions_from(history)
         self.nodes = 0
         self.completed_depth = 0
+        self.completed_score = None
         self.pv_moves, self.killers, self.history = {}, {}, {}
+        # Cache the board-only score. Draws still depend on the move history.
+        self.score_cache = {} if type(self.evaluator) is TaperedEvaluator else None
         choices = [chess.Move.from_uci(move) for move in legal_moves]
+        if self.move_ranker is not None:
+            self.root_scores = self.move_ranker(board, choices)
+        adjustments = self.move_scorer(board, choices) if self.move_scorer is not None else {}
         best_move = choices[0]
-        for depth in range(1, 9):
+        for depth in range(1, (search_depth or 8) + 1):
             alpha = -INFINITY
+            candidate = None
             try:
                 for move in self.ordered(board, choices, key, 0):
-                    score = self.child(board, move, depth - 1, alpha, INFINITY, 1, 6)
+                    adjustment = adjustments.get(move, 0)
+                    threshold = alpha - adjustment if abs(alpha) < MATE - 100 else alpha
+                    score = self.child(board, move, depth - 1, threshold, INFINITY, 1, 6)
+                    if abs(score) < MATE - 100:
+                        score += adjustment
                     if score > alpha:
                         alpha, candidate = score, move
                 best_move = candidate
                 self.pv_moves[key] = best_move
                 self.completed_depth = depth
+                self.completed_score = alpha
                 if abs(alpha) >= MATE - 100 or time.perf_counter() >= self.deadline:
                     break
             except OutOfTime:
+                # The previous best is searched first. Switch only after another
+                # candidate has finished and beaten it at this depth.
+                if self.use_partial_iteration and self.completed_depth and candidate is not None:
+                    best_move = candidate
                 break
         return best_move.uci()

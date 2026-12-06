@@ -414,3 +414,124 @@ python fast_chess_experiment.py benchmark /path/to/stockfish \
 python fast_chess_experiment.py benchmark /path/to/stockfish \
     --checkpoint fast_blended_evaluator.json --elo 1600 --workers 3 > fast_blend_1600_second.json
 ```
+
+### Learning from 1-second searches
+
+The fast engine labeled 114 positions at 1 second per move. A linear model
+learned to rank legal moves from 110 of those positions. Stockfish 18
+checked disagreements with the 0.1-second engine, and training weighted
+clear improvements more heavily.
+
+In two runs on the same 46 held-out positions from a different set of
+openings, the ranker and the baseline picked identical moves at 0.1 seconds.
+Median completed depth was 3 plies for both. The ranker is available as an
+optional experiment.
+
+```sh
+python move_ranker_experiment.py train /path/to/stockfish fast_blend_1600.json one_second_move_ranker.json
+python move_ranker_experiment.py compare /path/to/stockfish fast_blend_1600_second.json one_second_move_ranker.json
+python play.py --gui --seconds 0.1 --move-ranker one_second_move_ranker.json
+```
+
+### Scoring moves with lessons from 5-second searches
+
+We screened 306 positions and ran the 5-second search on 36 likely blunders.
+Stockfish 18 rated 15 of those slower moves at least 50 centipawns better
+than the original move. We combined the new examples with lessons from the
+1-second run to train a bounded correction to the fast engine's move scores.
+
+At 0.1 seconds per move, the correction changed 42 moves across 88 held-out
+positions. Stockfish rated 12 moves at least 50 centipawns better and 11 at
+least 50 centipawns worse. The mean change was −1.8 centipawns with each
+change capped at ±300 for averaging. The root scorer is an optional
+experiment.
+
+```sh
+python move_score_experiment.py collect /path/to/stockfish five_second_labels.json \
+    fast_blend_1600.json fast_1600.json fast_prior_1600.json
+python move_score_experiment.py train five_second_labels.json five_second_move_scorer.json \
+    --previous one_second_move_ranker.json
+python move_score_experiment.py compare /path/to/stockfish five_second_move_scorer.json \
+    fast_blend_1600_second.json fast_prior_1600_second.json
+python play.py --gui --seconds 0.1 --move-scorer five_second_move_scorer.json
+```
+
+We also tried keeping the best fully evaluated move from an interrupted
+depth. Across two sets totaling 180 distinct held-out positions, this
+changed 18 moves. Stockfish rated six changes at least 50 centipawns better
+and four at least 50 centipawns worse. In eight head-to-head games against
+the baseline at 0.1 seconds per move, the variant won one, lost four, and
+hit the 160-ply cap three times. The test paired both colors from the same
+four openings (`e4 e5 Nf3 Nc6`, `d4 Nf6 c4 e6`, `c4 c5 Nc3 Nc6`, and
+`e4 c5 Nf3 d6`). Use `--partial-search` with `play.py` or the `compare`
+command to try this variant.
+
+### Faster evaluation and endgame training
+
+The playable engine reuses pawn-structure calculations and precomputes the
+middlegame/endgame weight blends. The new evaluator produced identical
+scores on all 3,047 original labeled positions. In a timed replay of 93
+positions, it searched about 18% more nodes at 0.1 seconds per move. A
+separate pass that cached repeated board scores within each search increased
+the mean node count by a further 7% in its own replay. The cache stores only
+board scores. The engine still checks the move history for draws.
+
+We added 1,853 positions from 54 Stockfish self-play games, for a total of
+4,360 training positions. Two new fits used the previous playable weights
+as their starting point. The general fit reduced normalized held-out score error from
+0.190 to 0.175, but both fits won four of 12 full games at Stockfish 1600,
+compared with six for the previous weights in the same opening set.
+
+```sh
+python fast_training_data.py position_labels_augmented.json /tmp/chess_positions.json /path/to/stockfish
+python fast_chess_experiment.py train /tmp/chess_positions.json /tmp/chess_weights.json \
+    --prior-checkpoint fast_blended_evaluator.json --blend 0.35
+```
+
+For king and queen or king and rook against a lone king, we tuned two
+weights on 16 practice positions. They reward pushing the defending king
+toward a corner and bringing the attacking king closer. On two independent
+sets, the weights increased checkmates from 13 to 23 out of 32 and from
+21 to 41 out of 48. In a third set, we also tested treating a third
+repetition as a draw because the defender can claim it.
+
+| Endgame variant | Checkmates out of 32 | Repetition draws | Capped |
+| --- | ---: | ---: | ---: |
+| Original evaluation and draw search | 12 | 20 | 0 |
+| Repeat avoidance only | 27 | 0 | 5 |
+| Trained endgame weights only | 20 | 12 | 0 |
+| Both changes | 32 | 0 | 0 |
+
+These tests give the bot 0.1 seconds per move and the Stockfish defender
+2,000 search nodes per reply. The cap is 80 plies. Only the defender
+claims available draws in the test. `play.py` uses both changes for these
+three-piece endgames. The same configuration checkmated in all 80 positions
+on a final independent set of 40 queen and 40 rook endings. It took an
+average of 10.7 moves by the attacking side.
+[Position and game results](fast_endgame_repetition_results.json)
+
+```sh
+python fast_endgame_experiment.py /path/to/stockfish
+python fast_endgame_experiment.py /path/to/stockfish --confirmation
+python fast_endgame_experiment.py /path/to/stockfish --repetition
+python fast_endgame_experiment.py /path/to/stockfish --final-check
+python play.py --gui
+```
+
+The updated playable configuration won 12, lost 11, and hit the cap once
+in 24 full games at the Stockfish 1600 setting. An earlier run of the
+baseline won 14 of 24. Against the old bot at the same time control,
+the update won six, lost seven, drew twice, and hit nine move caps in
+24 games. A smaller general refit tied the previous weights
+at five wins in the first 12-game set. An experimental piece mobility
+feature won one of 12 and reached a median of two plies versus three
+for the baseline. The playable engine uses the previous general weights
+and the specialized endgame weights.
+[Full-game results](fast_iteration_match_results.json)
+
+```sh
+python fast_chess_experiment.py benchmark /path/to/stockfish \
+    --checkpoint fast_blended_evaluator.json --elo 1600 --endgames
+python fast_chess_experiment.py benchmark /path/to/stockfish \
+    --checkpoint fast_blended_evaluator.json --elo 1600 --endgames --confirmation
+```

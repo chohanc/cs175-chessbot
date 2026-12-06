@@ -7,7 +7,8 @@ from pathlib import Path
 
 import chess
 
-from fast_chess import FastSearch, TaperedEvaluator
+from fast_chess import ENDGAME_WEIGHTS, FastSearch, TaperedEvaluator
+from move_ranker import MoveRanker, MoveScorer
 
 
 DEFAULT_WEIGHTS = Path(__file__).with_name("fast_blended_evaluator.json")
@@ -66,12 +67,25 @@ def main():
     parser.add_argument("--color", choices=("white", "black"), default="white")
     parser.add_argument("--seconds", type=float, default=0.1, help="bot time budget per move")
     parser.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
+    parser.add_argument("--move-ranker", type=Path, help="optional trained root move ranking checkpoint")
+    parser.add_argument("--move-scorer", type=Path, help="optional trained root move scoring checkpoint")
+    parser.add_argument("--partial-search", action="store_true", help="use verified results from an interrupted depth")
     parser.add_argument("--gui", action="store_true", help="open the graphical board")
     args = parser.parse_args()
     if not math.isfinite(args.seconds) or args.seconds <= 0:
         parser.error("--seconds must be finite and positive")
     weights = json.loads(args.weights.read_text())["weights"]
-    bot = FastSearch(TaperedEvaluator(weights), args.seconds)
+    evaluator = TaperedEvaluator(weights, endgame_weights=ENDGAME_WEIGHTS)
+    ranker = None
+    if args.move_ranker is not None:
+        coefficients = json.loads(args.move_ranker.read_text())["coefficients"]
+        ranker = MoveRanker(coefficients, evaluator)
+    scorer = None
+    if args.move_scorer is not None:
+        coefficients = json.loads(args.move_scorer.read_text())["coefficients"]
+        scorer = MoveScorer(coefficients, evaluator)
+    bot = FastSearch(evaluator, args.seconds, move_ranker=ranker, move_scorer=scorer,
+                     use_partial_iteration=args.partial_search, avoid_endgame_repetition=True)
     color = args.color == "white"
     if args.gui:
         from board_view import open_board

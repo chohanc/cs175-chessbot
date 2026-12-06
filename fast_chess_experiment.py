@@ -13,7 +13,7 @@ import sys
 import chess
 import chess.engine
 
-from fast_chess import FEATURES, FastSearch, TaperedEvaluator, features, material_prior, phase
+from fast_chess import ENDGAME_WEIGHTS, FEATURES, FastSearch, TaperedEvaluator, features, material_prior, phase
 from material_search_experiment import play_game
 from position_benchmark import CONFIRMATION_OPENINGS, OPENINGS
 from search_benchmark import STOCKFISH_ELO
@@ -24,12 +24,14 @@ MAX_PLIES = 200
 SECONDS = 0.1
 
 
-def train(dataset, checkpoint, close_positions=False, blend=1.0):
+def train(dataset, checkpoint, close_positions=False, blend=1.0, prior_checkpoint=None):
     import torch
     from torch.nn import functional as F
 
     torch.set_num_threads(2)
     torch.manual_seed(SEED)
+    initial_weights = (json.loads(prior_checkpoint.read_text())["weights"]
+                       if prior_checkpoint else material_prior())
     raw = json.loads(dataset.read_text())["splits"]
     parts = {}
     for split, rows in raw.items():
@@ -44,7 +46,7 @@ def train(dataset, checkpoint, close_positions=False, blend=1.0):
                 x[index, FEATURES + feature] += (1 - mid) * sign * count
         parts[split] = (x, (y / 450).tanh())
 
-    prior = torch.tensor(material_prior(), dtype=torch.float32).flatten() / 100
+    prior = torch.tensor(initial_weights, dtype=torch.float32).flatten() / 100
 
     def error(weights, split, close=False):
         x, y = parts[split]
@@ -96,6 +98,8 @@ def train(dataset, checkpoint, close_positions=False, blend=1.0):
                                          "fitted": error(best_weights, "test", True)}
     if blend != 1.0:
         report["learned_weight_fraction"] = blend
+    if prior_checkpoint:
+        report["prior_checkpoint_sha256"] = hashlib.sha256(prior_checkpoint.read_bytes()).hexdigest()
     checkpoint.write_text(json.dumps({
         "weights": (best_weights.reshape(2, FEATURES) * 100).round().int().tolist(),
         "training": report,
@@ -104,8 +108,8 @@ def train(dataset, checkpoint, close_positions=False, blend=1.0):
 
 
 class MeasuredSearch(FastSearch):
-    def __init__(self, evaluator, seconds):
-        super().__init__(evaluator, seconds)
+    def __init__(self, evaluator, seconds, *, avoid_endgame_repetition):
+        super().__init__(evaluator, seconds, avoid_endgame_repetition=avoid_endgame_repetition)
         self.depths = []
         self.node_counts = []
 
@@ -117,7 +121,7 @@ class MeasuredSearch(FastSearch):
 
 
 def play_pair(task):
-    stockfish, opening, weights, seconds, elo = task
+    stockfish, opening, weights, seconds, elo, endgame_weights = task
     results = []
     with chess.engine.SimpleEngine.popen_uci(stockfish) as engine:
         engine.configure({"UCI_LimitStrength": True, "UCI_Elo": elo,
@@ -128,7 +132,8 @@ def play_pair(task):
             def opponent(board):
                 return engine.play(board, chess.engine.Limit(time=seconds), game=marker).move
 
-            player = MeasuredSearch(TaperedEvaluator(weights), seconds)
+            player = MeasuredSearch(TaperedEvaluator(weights, endgame_weights=endgame_weights), seconds,
+                                    avoid_endgame_repetition=endgame_weights is not None)
             game = play_game(player, opening, color, 0, 0, MAX_PLIES, opponent,
                              claim_draw=False, retain_history=True)
             game["median_search_depth"] = statistics.median(player.depths)
@@ -138,10 +143,10 @@ def play_pair(task):
         return engine.id["name"], results
 
 
-def benchmark(checkpoint, stockfish, workers, seconds, elo, confirmation):
+def benchmark(checkpoint, stockfish, workers, seconds, elo, confirmation, endgame_weights=None):
     weights = (json.loads(checkpoint.read_text())["weights"] if checkpoint else material_prior())
     openings = CONFIRMATION_OPENINGS if confirmation else OPENINGS
-    tasks = [(stockfish.resolve(), opening, weights, seconds, elo) for opening in openings]
+    tasks = [(stockfish.resolve(), opening, weights, seconds, elo, endgame_weights) for opening in openings]
     games = []
     with ProcessPoolExecutor(max_workers=workers) as executor:
         for engine, pair in executor.map(play_pair, tasks):
@@ -157,6 +162,8 @@ def benchmark(checkpoint, stockfish, workers, seconds, elo, confirmation):
     print(json.dumps({
         "stockfish": engine, "elo_setting": elo, "seconds_per_move_each": seconds,
         "max_plies": MAX_PLIES, "confirmation": confirmation,
+        "endgame_weights": endgame_weights,
+        "avoid_endgame_repetition": endgame_weights is not None,
         "checkpoint": str(checkpoint) if checkpoint else "material and position prior",
         "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest() if checkpoint else None,
         "summary": summary, "games": games,
@@ -171,6 +178,8 @@ def main():
     fit.add_argument("checkpoint", type=Path)
     fit.add_argument("--close-positions", action="store_true")
     fit.add_argument("--blend", type=float, default=1.0)
+    fit.add_argument("--prior-checkpoint", type=Path,
+                     help="start from these weights instead of the hand-set evaluator")
     run = modes.add_parser("benchmark")
     run.add_argument("stockfish", type=Path)
     run.add_argument("--checkpoint", type=Path)
@@ -178,15 +187,18 @@ def main():
     run.add_argument("--seconds", type=float, default=SECONDS)
     run.add_argument("--elo", type=int, default=STOCKFISH_ELO)
     run.add_argument("--confirmation", action="store_true")
+    run.add_argument("--endgames", action="store_true", help="use the playable bot's endgame weights")
     args = parser.parse_args()
     if args.mode == "train":
         if not 0 < args.blend <= 1:
             parser.error("--blend must be greater than zero and at most one")
-        train(args.dataset, args.checkpoint, args.close_positions, args.blend)
+        train(args.dataset, args.checkpoint, args.close_positions, args.blend, args.prior_checkpoint)
     else:
         if args.workers < 1 or not math.isfinite(args.seconds) or args.seconds <= 0:
             parser.error("workers and seconds must be positive")
-        benchmark(args.checkpoint, args.stockfish, args.workers, args.seconds, args.elo, args.confirmation)
+        endgame_weights = ENDGAME_WEIGHTS if args.endgames else None
+        benchmark(args.checkpoint, args.stockfish, args.workers, args.seconds, args.elo, args.confirmation,
+                  endgame_weights)
 
 
 if __name__ == "__main__":
