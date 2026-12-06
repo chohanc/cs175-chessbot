@@ -15,3 +15,4 @@ venv/
 # macOS and PyCharm
 .DS_Store
 .idea/
+played_games/

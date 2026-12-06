@@ -1,36 +1,75 @@
 """Click-to-play chess board for the local bot."""
 
+from datetime import datetime
+from pathlib import Path
 import tkinter as tk
 from tkinter import simpledialog
 
 import chess
+import chess.pgn
 
 
 CELL = 62
 MARGIN = 24
 SIZE = 8 * CELL + 2 * MARGIN
+PLAYED_GAMES = Path(__file__).with_name("played_games")
 
 
 class BoardView:
     def __init__(self, root, bot, color):
-        self.root, self.bot, self.color = root, bot, color
-        self.board = chess.Board()
-        self.selected = None
-        self.last_move_text = ""
-        self.files = tuple(range(8) if color else range(7, -1, -1))
-        self.ranks = tuple(range(7, -1, -1) if color else range(8))
+        self.root, self.bot = root, bot
+        self.pending = None
 
         root.title("Group 24 Chess")
         root.resizable(False, False)
         root.configure(bg="#202927")
+        controls = tk.Frame(root, background="#202927")
+        controls.pack(fill="x", padx=MARGIN, pady=(10, 0))
+        tk.Button(controls, text="New game as White",
+                  command=lambda: self.new_game(chess.WHITE)).pack(side="left")
+        tk.Button(controls, text="New game as Black",
+                  command=lambda: self.new_game(chess.BLACK)).pack(side="left", padx=(8, 0))
         self.canvas = tk.Canvas(root, width=SIZE, height=SIZE, bg="#202927", highlightthickness=0)
         self.canvas.pack()
         self.canvas.bind("<Button-1>", self.click)
         self.status = tk.Label(root, bg="#202927", fg="#f5f2e7", font=("Helvetica", 15), pady=10)
         self.status.pack(fill="x")
+        self.new_game(color)
+
+    def new_game(self, color):
+        if self.pending is not None:
+            self.root.after_cancel(self.pending)
+            self.pending = None
+        self.board = chess.Board()
+        self.color = color
+        self.selected = None
+        self.last_move_text = ""
+        self.game_path = None
+        self.save_error = False
+        self.files = tuple(range(8) if color else range(7, -1, -1))
+        self.ranks = tuple(range(7, -1, -1) if color else range(8))
         self.refresh()
         if self.board.turn != self.color:
-            self.root.after(50, self.bot_turn)
+            self.pending = self.root.after(50, self.bot_turn)
+
+    def push(self, move):
+        self.board.push(move)
+        game = chess.pgn.Game.from_board(self.board)
+        game.headers["Event"] = "Group 24 local play"
+        game.headers["White"] = "Human" if self.color else "Group 24 Bot"
+        game.headers["Black"] = "Group 24 Bot" if self.color else "Human"
+        try:
+            if self.game_path is None:
+                PLAYED_GAMES.mkdir(parents=True, exist_ok=True)
+                stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+                self.game_path = PLAYED_GAMES / f"{stamp}.pgn"
+            temporary = self.game_path.with_suffix(".tmp")
+            temporary.write_text(str(game) + "\n", encoding="utf-8")
+            temporary.replace(self.game_path)
+        except OSError:
+            self.save_error = True
+        else:
+            self.save_error = False
 
     def refresh(self):
         self.canvas.delete("all")
@@ -82,6 +121,8 @@ class BoardView:
             message = "Bot is thinking…"
         if self.last_move_text:
             message = f"{self.last_move_text} · {message}"
+        if self.save_error:
+            message += " · Game save unavailable"
         self.status.configure(text=message)
 
     def click(self, event):
@@ -108,17 +149,18 @@ class BoardView:
                 self.status.configure(text="Choose q, r, b or n to promote")
                 return
         self.last_move_text = f"You played {self.board.san(moves[0])}"
-        self.board.push(moves[0])
+        self.push(moves[0])
         self.selected = None
         self.refresh()
         if not self.board.is_game_over():
-            self.root.after(30, self.bot_turn)
+            self.pending = self.root.after(30, self.bot_turn)
 
     def bot_turn(self):
+        self.pending = None
         legal = [move.uci() for move in self.board.legal_moves]
         move = chess.Move.from_uci(self.bot.select_move(self.board, legal))
         self.last_move_text = f"Bot played {self.board.san(move)}"
-        self.board.push(move)
+        self.push(move)
         self.refresh()
 
 
