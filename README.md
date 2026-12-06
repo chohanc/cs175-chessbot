@@ -159,3 +159,35 @@ seed 24. [Game logs](trained_vs_fresh.json)
 Against Stockfish 18, the CNN alone lost all eight games. The version with
 material scoring lost seven, and one game reached the move cap. Both versions
 kept their queens through ply 12 in all eight games. [Game logs](search_vs_stockfish18.json)
+
+### Quiescence search
+
+At the end of the depth-2 search, this variant looks ahead up to two extra
+plies for captures and promotions. When the side to move is in check, it
+considers every legal escape. Both versions use the same CNN and material
+weight of 0.1.
+
+```sh
+python quiescence_probe.py /path/to/cnn_c32_b3.pt /path/to/stockfish > quiescence_probe.json
+python search_benchmark.py /path/to/cnn_c32_b3.pt --stockfish /path/to/stockfish \
+    --quiescence 2 --workers 2 > quiescence_vs_stockfish18.json
+```
+
+The replay takes the position before the bot's first drop to at least three
+material points behind, from each material-aware game that reached that
+threshold. Stockfish 18 scores each candidate move with a budget of 25,000
+nodes. Out of six replayed positions, quiescence found two higher-scoring
+moves and one lower-scoring move, with three moves unchanged. The average
+move score rose by 22 centipawns. [Replay results](quiescence_probe.json)
+
+Both versions finished with zero wins and zero draws in eight games against
+Stockfish 18 at its 1320 Elo setting. The two-ply extension reached the 120-ply cap
+in two games and fell three material points behind in five. The baseline
+reached the cap in one game and fell three points behind in all eight.
+
+| Extra tactical plies | Losses | Capped | Average plies | Total game time |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 7 | 1 | 59.6 | 41 s |
+| 2 | 6 | 2 | 94.2 | 149 s |
+
+[Full-game results](quiescence_vs_stockfish18.json)

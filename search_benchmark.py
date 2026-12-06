@@ -49,16 +49,21 @@ def game_pairs(player, openings, opponent, label):
     return games
 
 
+def load_player(checkpoint, material_weight, quiescence_plies=0):
+    player = SelfLearningPlayer(model=build_model(**checkpoint["model_config"]), device="cpu",
+                                material_weight=material_weight, quiescence_plies=quiescence_plies)
+    player.model.load_state_dict(checkpoint["model"])
+    player.model.eval()
+    return player
+
+
 def run_batch(task):
-    checkpoint_path, seed, stockfish_path, material_weight = task
+    checkpoint_path, seed, stockfish_path, material_weight, quiescence_plies = task
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     configuration = checkpoint["model_config"]
-    trained = SelfLearningPlayer(model=build_model(**configuration), device="cpu",
-                                 material_weight=material_weight)
-    trained.model.load_state_dict(checkpoint["model"])
-    trained.model.eval()
+    trained = load_player(checkpoint, material_weight, quiescence_plies)
     if stockfish_path is None:
         torch.manual_seed(seed)
         fresh = SelfLearningPlayer(model=build_model(**configuration), device="cpu",
@@ -84,18 +89,24 @@ def run_batch(task):
             return engine.play(board, chess.engine.Limit(time=STOCKFISH_SECONDS),
                                game=game_marker).move
 
-        games = game_pairs(trained, STOCKFISH_OPENINGS, opponent, f"material {material_weight:g}")
-        return {"material_weight": material_weight, "stockfish": engine.id["name"], "games": games}
+        label = f"material {material_weight:g} | quiescence {quiescence_plies}"
+        games = game_pairs(trained, STOCKFISH_OPENINGS, opponent, label)
+        return {"material_weight": material_weight, "quiescence_plies": quiescence_plies,
+                "stockfish": engine.id["name"], "games": games}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--stockfish", type=Path)
+    parser.add_argument("--quiescence", type=int, default=0,
+                        help="compare material-aware search with and without this many tactical plies")
     parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args()
     if args.workers < 1:
         parser.error("--workers must be positive")
+    if args.quiescence < 0 or (args.quiescence and args.stockfish is None):
+        parser.error("--quiescence requires a nonnegative count and a Stockfish path when enabled")
 
     checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
     report = {
@@ -110,11 +121,13 @@ def main():
     }
     if args.stockfish is None:
         report["material_weight"] = MATERIAL_WEIGHT
-        tasks = [(args.checkpoint, seed, None, MATERIAL_WEIGHT) for seed in SEEDS]
+        tasks = [(args.checkpoint, seed, None, MATERIAL_WEIGHT, 0) for seed in SEEDS]
     else:
         report.update(stockfish_elo=STOCKFISH_ELO, stockfish_seconds_per_move=STOCKFISH_SECONDS)
-        tasks = [(args.checkpoint, None, args.stockfish.resolve(), weight)
-                 for weight in (0.0, MATERIAL_WEIGHT)]
+        settings = ((MATERIAL_WEIGHT, 0), (MATERIAL_WEIGHT, args.quiescence)) if args.quiescence else (
+            (0.0, 0), (MATERIAL_WEIGHT, 0))
+        tasks = [(args.checkpoint, None, args.stockfish.resolve(), weight, extension)
+                 for weight, extension in settings]
     with ProcessPoolExecutor(max_workers=args.workers) as executor:
         report["batches"] = list(executor.map(run_batch, tasks))
     print(json.dumps(report, indent=2))

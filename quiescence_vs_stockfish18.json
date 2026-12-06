@@ -1,0 +1,220 @@
+{
+  "checkpoint": "cnn_c32_b3.pt",
+  "checkpoint_sha256": "b8a37b0c5f900a32b3178f13a1a97b916a4026e19625147d5e512d9ff4f29182",
+  "games_trained": 1035,
+  "training_steps": 151958,
+  "search_depth": 2,
+  "max_plies": 120,
+  "claim_draw": false,
+  "early_queen_capture_through_ply": 12,
+  "stockfish_elo": 1320,
+  "stockfish_seconds_per_move": 0.1,
+  "batches": [
+    {
+      "material_weight": 0.1,
+      "quiescence_plies": 0,
+      "stockfish": "Stockfish 18",
+      "games": [
+        {
+          "opening": "e4 e5 Nf3 Nc6",
+          "bot_color": "white",
+          "opponent_seed": 0,
+          "result": "loss",
+          "plies": 58,
+          "seconds": 4.5,
+          "termination": "checkmate",
+          "final_material_pawns": -2,
+          "early_queen_capture": null,
+          "moves_uci": "e2e4 e7e5 g1f3 b8c6 c2c3 f8e7 f3g1 g8f6 f1c4 d7d5 e4d5 c6b8 c4b5 b8d7 b5d7 d8d7 e1e2 e8g8 g1f3 e5e4 f3g5 f6d5 g5e4 d5f4 e2f3 d7g4 f3e3 g4g2 e3f4 e7h4 e4f6 g8h8 h1e1 h4g5 f4e5 g5f6 e5f4 g2f2 f4e4 f2h4 e4d5 c8e6 e1e6 h4g5 d5e4 g5g2 e4f4 f6g5 f4e5 f7e6 e5e6 f8f6 e6e7 f6f1 e7e6 g2c6 e6e5 g5f6"
+        },
+        {
+          "opening": "e4 e5 Nf3 Nc6",
+          "bot_color": "black",
+          "opponent_seed": 0,
+          "result": "loss",
+          "plies": 37,
+          "seconds": 3.29,
+          "termination": "checkmate",
+          "final_material_pawns": -9,
+          "early_queen_capture": null,
+          "moves_uci": "e2e4 e7e5 g1f3 b8c6 f1b5 c6b4 a2a3 b4c2 d1c2 g7g5 b1c3 f7f5 d2d4 e5d4 c3e2 f5e4 c1g5 f8e7 c2e4 g8f6 e4f4 e7a3 f4h4 a3b4 e1f1 e8f7 f3e5 f7g8 b5c4 g8f8 h4h6 f8e8 c4f7 e8e7 h6f6 e7f8 f6h8"
+        },
+        {
+          "opening": "e4 c5 Nf3 d6",
+          "bot_color": "white",
+          "opponent_seed": 0,
+          "result": "loss",
+          "plies": 28,
+          "seconds": 2.23,
+          "termination": "checkmate",
+          "final_material_pawns": -15,
+          "early_queen_capture": null,
+          "moves_uci": "e2e4 c7c5 g1f3 d7d6 f1b5 b8c6 e1e2 g7g6 b5c6 b7c6 d2d3 f8g7 c1f4 g7b2 f4d6 d8d6 f3g5 h7h6 g5f7 e8f7 e4e5 c8g4 e2e3 d6d4 e3d2 d4f2 d1e2 f2e2"
+        },
+        {
+          "opening": "e4 c5 Nf3 d6",
+          "bot_color": "black",
+          "opponent_seed": 0,
+          "result": "loss",
+          "plies": 41,
+          "seconds": 3.96,
+          "termination": "checkmate",
+          "final_material_pawns": -7,
+          "early_queen_capture": null,
+          "moves_uci": "e2e4 c7c5 g1f3 d7d6 h2h3 d8a5 a2a4 e8d8 e4e5 d6e5 b1a3 a5a4 d2d4 a4a5 c1d2 a5b6 a3b5 e5d4 f1e2 b6f6 b5a7 c8d7 c2c3 d4c3 d2c3 f6h6 f3e5 a8a7 a1a7 d8c7 e1g1 d7e8 d1b3 c7d8 b3d5 d8c7 c3a5 h6b6 a5b6 c7b6 d5b7"
+        },
+        {
+          "opening": "d4 d5 c4 e6",
+          "bot_color": "white",
+          "opponent_seed": 0,
+          "result": "loss",
+          "plies": 48,
+          "seconds": 3.81,
+          "termination": "checkmate",
+          "final_material_pawns": -7,
+          "early_queen_capture": null,
+          "moves_uci": "d2d4 d7d5 c2c4 e7e6 c4d5 g8f6 d5e6 c8e6 d1a4 b8d7 c1f4 b7b5 a4b5 c7c5 d4c5 a7a6 b5b7 g7g5 f4g5 a8b8 b7a6 h7h6 g5f6 d8f6 a6a7 f6b2 a7b8 d7b8 e1d1 b2a1 d1d2 a1b2 d2e3 f8c5 e3f4 b2b4 e2e4 e6a2 f4f5 a2e6 f5e5 b4b2 e5f4 b2f6 f4g3 c5d6 e4e5 h8g8"
+        },
+        {
+          "opening": "d4 d5 c4 e6",
+          "bot_color": "black",
+          "opponent_seed": 0,
+          "result": "loss",
+          "plies": 65,
+          "seconds": 6.5,
+          "termination": "checkmate",
+          "final_material_pawns": -4,
+          "early_queen_capture": null,
+          "moves_uci": "d2d4 d7d5 c2c4 e7e6 g2g3 d5c4 a2a3 f7f6 d1a4 c7c6 a4c4 d8a5 c1d2 a5c7 f1h3 g8e7 g1f3 c7b6 e1g1 b6b2 b1c3 b2b6 e2e4 e8d8 c3a4 b6c7 c4a2 c7d7 d2f4 b8a6 a4c5 a6c5 d4c5 d7e8 a1d1 e7d5 a2b3 f8c5 e4d5 c6d5 a3a4 c8d7 f3d4 c5d4 d1d4 e8f7 f1e1 h8g8 d4d3 g8h8 f4d6 h8g8 b3b4 g8h8 d3c3 h8g8 d6c7 d8e8 b4d6 d7a4 e1e6 f7e6 d6e6 e8f8 c7d6"
+        },
+        {
+          "opening": "d4 Nf6 c4 g6",
+          "bot_color": "white",
+          "opponent_seed": 0,
+          "result": "loss",
+          "plies": 80,
+          "seconds": 6.99,
+          "termination": "checkmate",
+          "final_material_pawns": -17,
+          "early_queen_capture": null,
+          "moves_uci": "d2d4 g8f6 c2c4 g7g6 c1f4 f8g7 d1d3 c7c5 d4c5 d8a5 e1d1 a5c5 f4b8 f6g4 b8f4 b7b5 c4b5 g4f2 d1e1 f2d3 e2d3 c5b5 g1h3 g7b2 f4b8 b5b8 e1d1 b2a1 b1a3 b8b2 a3c4 b2b1 d1d2 b1a2 d2e1 f7f6 c4e3 a2a5 e1d1 a5a4 d1c1 a4a3 c1c2 a3c3 c2d1 a7a5 h3f2 c3b3 d1e1 a1c3 e1e2 b3e6 e2d1 e6c6 f2g4 d7d5 g4h6 a8b8 h1g1 a5a4 g1h1 c8g4 h6g4 b8b2 g4h6 b2d2 d1c1 a4a3 h1g1 a3a2 e3c2 d2c2 c1c2 c3d4 c2b3 c6c3 b3a4 a2a1q a4b5 a1a5"
+        },
+        {
+          "opening": "d4 Nf6 c4 g6",
+          "bot_color": "black",
+          "opponent_seed": 0,
+          "result": "capped",
+          "plies": 120,
+          "seconds": 10.09,
+          "termination": "ply_cap",
+          "final_material_pawns": -7,
+          "early_queen_capture": null,
+          "moves_uci": "d2d4 g8f6 c2c4 g7g6 b1c3 e7e6 g1f3 f8e7 d1d2 h8g8 d2c2 g8h8 c1h6 h8g8 h6f4 g8h8 f4h6 h8g8 g2g3 g8h8 a1d1 h8g8 e2e4 g8h8 f1g2 h8g8 h2h4 g8h8 c2e2 h8g8 f3h2 g8h8 e4e5 f6g8 h6e3 f7f6 h4h5 f6e5 h5g6 h7g6 e2f3 e5d4 d1d4 h8h7 h2g4 h7h1 g2h1 d7d6 g4e5 g8h6 e5g6 e7f6 f3h5 f6d4 e3d4 h6g8 h5h7 g8h6 h7h6 c7c6 h6h8 e8f7 h8h5 f7e8 g6h4 e8f8 h5h8 f8f7 h8g7 f7e8 a2a3 d6d5 g7g8 e8e7 d4f6 e7f6 g8d8 f6g7 d8g5 g7f7 b2b3 d5c4 g5f4 f7e8 f4c4 e8f7 c4f4 f7e8 f4g5 e8f7 h1e4 c8d7 e4g6 f7g7 g6h5 g7h8 g5d8 h8h7 d8e7 h7h8 f2f3 d7c8 e7f6 h8h7 f6e7 h7h8 e7f6 h8h7 a3a4 c8d7 b3b4 d7c8 h5g6 h7h6 g6e8 h6h7 f6g6 h7h8 g6h6 h8g8"
+        }
+      ]
+    },
+    {
+      "material_weight": 0.1,
+      "quiescence_plies": 2,
+      "stockfish": "Stockfish 18",
+      "games": [
+        {
+          "opening": "e4 e5 Nf3 Nc6",
+          "bot_color": "white",
+          "opponent_seed": 0,
+          "result": "capped",
+          "plies": 120,
+          "seconds": 20.41,
+          "termination": "ply_cap",
+          "final_material_pawns": -8,
+          "early_queen_capture": null,
+          "moves_uci": "e2e4 e7e5 g1f3 b8c6 c2c3 d7d5 e4d5 d8d5 f3g5 e5e4 d1h5 h7h6 h2h4 f8e7 c3c4 d5f5 g2g4 f5f4 g5h3 f4g4 h5g4 c8g4 h3f4 g8f6 f1g2 c6b4 e1f1 c7c6 h1h2 e7d6 d2d3 b4c2 c4c5 d6e5 d3d4 e5c7 f4e6 g4e6 g2e4 f6e4 c1h6 g7h6 d4d5 e6d5 h2h3 d5c4 f1g2 h8g8 g2f3 c2d4 f3e4 c4e6 h3e3 g8g4 e4d3 a8d8 d3c3 d4f5 e3e1 c7a5 c3c2 a5e1 b1a3 d8d2 c2c1 d2d4 a1b1 d4c4 a3c4 g4h4 c4e5 h6h5 c1d1 h4e4 e5f3 e1a5 b2b3 f5e7 b1b2 e6f5 b2c2 f5g4 d1c1 b7b5 f3g5 e4e1 c1b2 f7f6 g5h7 e7d5 a2a3 e8e7 b3b4 g4f5 b4a5 f5c2 b2c2 e1e2 c2d3 e2f2 d3e4 f2f4 e4d3 h5h4 d3d2 h4h3 a5a6 h3h2 h7f6 e7f6 d2d3 f4f3 d3d4 h2h1r d4e4 h1e1 e4f3 e1c1 f3g2 c1c2"
+        },
+        {
+          "opening": "e4 e5 Nf3 Nc6",
+          "bot_color": "black",
+          "opponent_seed": 0,
+          "result": "loss",
+          "plies": 99,
+          "seconds": 29.03,
+          "termination": "checkmate",
+          "final_material_pawns": -2,
+          "early_queen_capture": null,
+          "moves_uci": "e2e4 e7e5 g1f3 b8c6 c2c3 d8f6 f1c4 g8e7 a2a4 h8g8 d2d4 e5d4 e1g1 d4c3 b1c3 h7h6 c1e3 g8h8 c3b5 e8d8 a4a5 a7a6 e3d4 c6d4 b5d4 h8g8 a1c1 g8h8 d1b3 h8g8 c4f7 g8h8 f1d1 d7d6 h2h3 h8h7 e4e5 f6f4 d4e6 c8e6 b3e6 d6d5 b2b3 f4e4 c1c4 e4e2 c4c1 e2e4 d1d2 a8b8 d2d4 e4e2 c1e1 e2c2 h3h4 c2b3 d4d1 b3b4 d1b1 b4a5 h4h5 h7h8 g2g3 h8h7 e6g4 h7h8 f3d4 e7g8 e1c1 f8a3 d4e6 d8e7 c1c7 a5c7 g4h4 e7f7 e6c7 a3c5 c7d5 f7e6 d5f4 e6f5 f4g6 h8h7 h4f4 f5e6 b1d1 b7b5 d1c1 c5a3 c1c6 e6d7 c6a6 d7e8 e5e6 b8c8 f4f7 e8d8 f7d7"
+        },
+        {
+          "opening": "e4 c5 Nf3 d6",
+          "bot_color": "white",
+          "opponent_seed": 0,
+          "result": "loss",
+          "plies": 108,
+          "seconds": 16.13,
+          "termination": "checkmate",
+          "final_material_pawns": -16,
+          "early_queen_capture": null,
+          "moves_uci": "e2e4 c7c5 g1f3 d7d6 f1b5 b8d7 e1e2 a7a6 b5d7 c8d7 e2e3 g7g6 f3g5 f7f6 g2g3 h7h5 h1g1 f8h6 f2f4 f6g5 e3f2 d6d5 f4g5 h6f8 e4d5 f8g7 c2c3 d7f5 b1a3 d8d5 g1h1 e7e5 f2g1 f5h3 d1a4 b7b5 a4b5 a6b5 g1f2 d5g2 f2e3 b5b4 h1d1 b4a3 b2a3 g8e7 c1b2 e7d5 e3d3 d5f4 d3c2 h3g4 d1e1 f4d5 c2c1 g4f5 c3c4 d5e7 e1d1 g2c6 d2d3 f5h3 c1b1 a8a7 b1c1 c6a8 c1b1 h8f8 b1c1 a7b7 a1b1 e7f5 b1a1 b7a7 c1b1 f8g8 b1c1 f5g3 h2g3 a8c6 c1b1 g8f8 b1c1 f8f2 c1b1 c6b7 d1d2 b7d7 d2f2 d7d3 f2c2 e5e4 b2g7 a7g7 b1b2 g7b7 b2c1 e4e3 c2h2 d3f1 c1c2 h3f5 c2c3 f1a1 h2b2 f5b1 g3g4 a1b2"
+        },
+        {
+          "opening": "e4 c5 Nf3 d6",
+          "bot_color": "black",
+          "opponent_seed": 0,
+          "result": "loss",
+          "plies": 77,
+          "seconds": 14.36,
+          "termination": "checkmate",
+          "final_material_pawns": 1,
+          "early_queen_capture": null,
+          "moves_uci": "e2e4 c7c5 g1f3 d7d6 f1b5 c8d7 b5c4 e7e6 b1c3 d8f6 c4b3 g8e7 h2h3 h8g8 d2d4 c5d4 d1d4 f6d4 f3d4 g8h8 a2a4 h8g8 d4b5 d7b5 c3b5 e8d7 c1f4 g8h8 a1d1 e7g8 b5d6 d7c6 a4a5 f8d6 e4e5 d6b4 c2c3 b4a5 d1a1 a5d8 e1g1 c6c7 f4g3 g8h6 f2f4 h8g8 b3c2 g8h8 g3f2 b7b6 g2g4 d8e7 c2e4 b8c6 g4g5 h6g8 a1a6 a8f8 f1a1 f8e8 e4g2 e8f8 h3h4 f8e8 a6a7 c6a7 a1a7 c7d8 g1h1 e7g5 f2b6 d8c8 h4g5 e8e7 a7a8 c8d7 a8d8"
+        },
+        {
+          "opening": "d4 d5 c4 e6",
+          "bot_color": "white",
+          "opponent_seed": 0,
+          "result": "capped",
+          "plies": 120,
+          "seconds": 21.4,
+          "termination": "ply_cap",
+          "final_material_pawns": -3,
+          "early_queen_capture": null,
+          "moves_uci": "d2d4 d7d5 c2c4 e7e6 c4c5 g8f6 c1f4 f8e7 d1a4 f6d7 a4b5 e7f6 b5b4 b8c6 b4b5 e8g8 e2e3 g7g5 f4g3 a7a6 b5b3 f6g7 b3c2 f7f5 g1h3 f5f4 e3f4 g5f4 h3f4 a6a5 f4e6 d8e7 c2e2 f8e8 e6g7 e7e2 f1e2 g8g7 g3c7 c6d4 c7e5 d7e5 e1d2 d4e2 d2e2 c8f5 e2d1 e5g4 h1f1 f5d3 f1g1 d5d4 d1d2 d3a6 g1d1 g4f2 d1e1 f2d3 e1e8 a8e8 b1a3 g7h8 a3c2 d3c5 c2d4 e8b8 d2d1 b8f8 d4f3 c5d3 d1d2 d3b2 d2c2 b2c4 c2c3 f8c8 c3b3 a6b5 a2a4 b5e8 a1d1 c4b6 b3a2 e8c6 f3g5 h8g8 g5h3 h7h6 h3f4 c8e8 d1c1 b6d7 c1b1 e8d8 a2a3 d8e8 b1b3 e8e4 b3g3 g8h7 f4g6 d7f6 g6f8 h7h8 f8g6 h8g8 g6e5 g8f8 e5c6 b7c6 g3b3 h6h5 h2h3 f8e7 b3b7 e7d6 b7b3 e4e6 h3h4 f6d5"
+        },
+        {
+          "opening": "d4 d5 c4 e6",
+          "bot_color": "black",
+          "opponent_seed": 0,
+          "result": "loss",
+          "plies": 87,
+          "seconds": 19.6,
+          "termination": "checkmate",
+          "final_material_pawns": 0,
+          "early_queen_capture": null,
+          "moves_uci": "d2d4 d7d5 c2c4 e7e6 g2g3 f8b4 b1d2 b4d2 c1d2 d5c4 d1a4 d8d7 a4c4 f7f6 f1g2 g8e7 h2h4 e8f7 e2e4 h8g8 h4h5 g8h8 a2a3 h8g8 b2b4 g8h8 b4b5 h8g8 a1c1 f7f8 g1f3 d7d6 e1g1 d6a3 c1c2 f8f7 f1d1 g8h8 c4c7 b8d7 d2c1 a3b4 d4d5 e6d5 e4d5 b4b5 c1a3 e7d5 f3e5 f6e5 g2d5 f7f6 a3b2 b5a6 h5h6 g7h6 d5c4 b7b5 d1d7 c8d7 c2d2 b5c4 d2d6 a6d6 c7d6 f6g5 d6d7 h8b8 d7e7 g5g4 e7e6 g4f3 e6d5 f3g4 d5e4 g4g5 e4e5 g5g6 e5e6 g6g5 b2c3 b8b1 g1g2 b1d1 f2f4 g5h5 e6f5"
+        },
+        {
+          "opening": "d4 Nf6 c4 g6",
+          "bot_color": "white",
+          "opponent_seed": 0,
+          "result": "loss",
+          "plies": 70,
+          "seconds": 17.05,
+          "termination": "checkmate",
+          "final_material_pawns": -15,
+          "early_queen_capture": null,
+          "moves_uci": "d2d4 g8f6 c2c4 g7g6 c1f4 f8g7 g1f3 f6h5 f4d2 e8g8 g2g4 h5f6 g4g5 f6e4 d2f4 d7d5 c4d5 d8d5 f4c7 c8f5 f1g2 e4g5 f3g5 d5g2 h1f1 g2g5 h2h4 g5h4 f1g1 f5e6 c7b8 a8b8 b1d2 h4d4 e2e3 d4d6 d1a4 b8d8 d2e4 d6e5 a4b4 e6f5 e4d2 e5d5 d2c4 d5d7 c4e5 d7c7 a2a4 c7e5 a4a5 g7f6 b4b7 e5d6 f2f3 d8b8 b7b8 d6d3 b8g3 g6g5 g3f4 g8h8 a1c1 h7h6 g1g2 g5f4 g2g8 f8g8 e3f4 f6h4"
+        },
+        {
+          "opening": "d4 Nf6 c4 g6",
+          "bot_color": "black",
+          "opponent_seed": 0,
+          "result": "loss",
+          "plies": 73,
+          "seconds": 10.64,
+          "termination": "checkmate",
+          "final_material_pawns": -2,
+          "early_queen_capture": null,
+          "moves_uci": "d2d4 g8f6 c2c4 g7g6 c1f4 f6e4 g1f3 f7f5 b1d2 e4d2 e1d2 h8g8 d1b3 g8h8 d2e1 h8g8 c4c5 g8h8 h2h4 f8g7 a1d1 h8f8 f3g5 h7h6 g5h7 f8h8 b3g3 g6g5 f4c7 h8h7 c7d8 e8d8 g3a3 g5h4 a3f3 g7h8 d1d2 h7f7 f3h5 d8e8 g2g4 f5g4 h5g4 h8g7 g4h5 g7f6 f2f4 h4h3 h1h3 f6g7 h3h2 e8f8 e2e4 f7f4 d2f2 f4f2 h2f2 f8g8 e4e5 g8h7 f2f3 e7e6 f3f2 d7d6 f1e2 d6e5 d4e5 c8d7 e2d3 h7h8 h5g6 g7e5 g6h7"
+        }
+      ]
+    }
+  ]
+}

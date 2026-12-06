@@ -196,7 +196,7 @@ class SelfLearningPlayer:
                  epsilon_min=0.05, epsilon_decay=0.995,
                  batch_size=DEFAULT_BATCH_SIZE, memory_size=50_000, warmup=256,
                  target_update_every=250, device=None,
-                 *, model=None, material_weight=0.0):
+                 *, model=None, material_weight=0.0, quiescence_plies=0):
         self.device = torch.device(
             device or ("cuda" if torch.cuda.is_available() else "cpu")
         )
@@ -208,6 +208,7 @@ class SelfLearningPlayer:
         self.target_model = deepcopy(self.model)
         self.target_model.eval()
         self.material_weight = material_weight
+        self.quiescence_plies = quiescence_plies
 
         model_name = type(model).__name__
         self.name = model_name
@@ -254,9 +255,39 @@ class SelfLearningPlayer:
             move.promotion is not None
         ), reverse=True)
 
+    def quiescence(self, board, remaining, alpha, beta):
+        """Extend captures and promotions, or all legal evasions when in check."""
+        if remaining <= 0 or board.is_game_over(claim_draw=True):
+            return self.evaluate_position(board)
+
+        if board.is_check():
+            best = float("-inf")
+            moves = list(board.legal_moves)
+        else:
+            best = self.evaluate_position(board)
+            if best >= beta:
+                return best
+            alpha = max(alpha, best)
+            moves = [move for move in board.legal_moves
+                     if board.is_capture(move) or move.promotion is not None]
+
+        for move in self.order_moves(board, moves):
+            board.push(move)
+            try:
+                score = -self.quiescence(board, remaining - 1, -beta, -alpha)
+            finally:
+                board.pop()
+            best = max(best, score)
+            alpha = max(alpha, best)
+            if alpha >= beta:
+                break
+        return best
+
     def alpha_beta(self, board, depth, alpha, beta):
         """Negamax alpha-beta. Returned score favors the side to move."""
         if depth == 0:
+            if self.quiescence_plies:
+                return self.quiescence(board, self.quiescence_plies, alpha, beta)
             return self.evaluate_position(board)
         if board.is_checkmate():
             return -MATE_SCORE - depth  # Faster checkmates are preferable.
