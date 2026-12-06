@@ -45,11 +45,14 @@ def load_kind(kind, base, learned):
 
 
 def run_match(task):
-    player_kind, opponent_kind, base, learned, stockfish, openings = task
+    player_kind, opponent_kind, base, learned, stockfish, openings, retain_history = task
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     player = load_kind(player_kind, base, learned)
     label = f"{player_kind} vs {opponent_kind}"
+    if retain_history is not None:
+        player.search_claim_draw = False
+        label += " | move history" if retain_history else " | board snapshot"
     if opponent_kind == "stockfish":
         engine, games = stockfish_pairs(player, stockfish, openings, label)
         return {"player": player_kind, "opponent": engine, "games": games}
@@ -61,8 +64,8 @@ def run_match(task):
         move = challenger.search_move(board.fen(), legal, DEPTH)
         return chess.Move.from_uci(move)
 
-    return {"player": player_kind, "opponent": opponent_kind,
-            "games": game_pairs(player, openings, opponent, label)}
+    return {"player": player_kind, "opponent": opponent_kind, "retain_history": retain_history,
+            "games": game_pairs(player, openings, opponent, label, retain_history=bool(retain_history))}
 
 
 def main():
@@ -74,6 +77,8 @@ def main():
     parser.add_argument("--mode", choices=("stockfish", "head-to-head", "all"), default="all")
     parser.add_argument("--confirmation", action="store_true",
                         help="use a second set of six held-out openings")
+    parser.add_argument("--repetition-comparison", action="store_true",
+                        help="compare search with and without move history across both opening sets")
     args = parser.parse_args()
     if args.workers < 1:
         parser.error("--workers must be positive")
@@ -82,9 +87,16 @@ def main():
         matches.extend((kind, "stockfish") for kind in ("material", "dqn", "learned"))
     if args.mode != "stockfish":
         matches.extend(("learned", kind) for kind in ("material", "dqn"))
-    openings = CONFIRMATION_OPENINGS if args.confirmation else OPENINGS
-    tasks = [(player, opponent, args.dqn, args.learned, args.stockfish.resolve(), openings)
-             for player, opponent in matches]
+    if args.repetition_comparison and (args.mode != "head-to-head" or args.confirmation):
+        parser.error("--repetition-comparison requires --mode head-to-head and uses both opening sets")
+    if args.repetition_comparison:
+        openings = OPENINGS + CONFIRMATION_OPENINGS
+        history_settings = (False, True)
+    else:
+        openings = CONFIRMATION_OPENINGS if args.confirmation else OPENINGS
+        history_settings = (None,)
+    tasks = [(player, opponent, args.dqn, args.learned, args.stockfish.resolve(), openings, history)
+             for history in history_settings for player, opponent in matches]
     report = {
         "search_depth": DEPTH, "max_plies": MAX_PLIES, "claim_draw": False,
         "stockfish_elo": STOCKFISH_ELO, "stockfish_seconds_per_move": STOCKFISH_SECONDS,
@@ -93,6 +105,8 @@ def main():
         "learned_checkpoint": str(args.learned),
         "openings": openings,
     }
+    if args.repetition_comparison:
+        report["learned_search_claim_draw"] = False
     with ProcessPoolExecutor(max_workers=args.workers) as executor:
         report["batches"] = list(executor.map(run_match, tasks))
     print(json.dumps(report, indent=2))

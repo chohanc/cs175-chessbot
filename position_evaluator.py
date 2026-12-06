@@ -39,8 +39,8 @@ class PositionNetwork(nn.Module):
 class PositionSearchPlayer(SelfLearningPlayer):
     """Use a position network as the leaf evaluator."""
 
-    def __init__(self, network):
-        super().__init__(model=network, device="cpu")
+    def __init__(self, network, *, search_claim_draw=True):
+        super().__init__(model=network, device="cpu", search_claim_draw=search_claim_draw)
         self.model.eval()
 
     def select_move(self, state, legal_moves, training=False, search_depth=1):
@@ -51,7 +51,7 @@ class PositionSearchPlayer(SelfLearningPlayer):
     def evaluate_position(self, board):
         if board.is_checkmate():
             return -MATE_SCORE
-        if board.is_game_over(claim_draw=True):
+        if board.is_game_over(claim_draw=self.search_claim_draw):
             return 0.0
         with torch.inference_mode():
             positions = encode_board(relative_fen(board)).unsqueeze(0)

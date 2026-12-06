@@ -43,18 +43,24 @@ def material_move(board, rng):
 
 
 def play_game(player, opening, bot_color, seed, depth, max_plies, opponent=None,
-              *, claim_draw=True):
+              *, claim_draw=True, retain_history=False):
     board = chess.Board()
     for san in opening.split():
         board.push_san(san)
     rng = random.Random(seed)
     early_queen_capture = None
     outcome = None
+    player_moves = 0
+    player_seconds = 0.0
     start = time.perf_counter()
     while board.ply() < max_plies and outcome is None:
         if board.turn == bot_color:
             legal = [move.uci() for move in board.legal_moves]
-            uci = player.select_move(board.fen(), legal, training=False, search_depth=depth)
+            position = board if retain_history else board.fen()
+            move_start = time.perf_counter()
+            uci = player.select_move(position, legal, training=False, search_depth=depth)
+            player_seconds += time.perf_counter() - move_start
+            player_moves += 1
             move = chess.Move.from_uci(uci)
         else:
             move = opponent(board) if opponent is not None else material_move(board, rng)
@@ -74,6 +80,7 @@ def play_game(player, opening, bot_color, seed, depth, max_plies, opponent=None,
     return {
         "opening": opening, "bot_color": chess.COLOR_NAMES[bot_color], "opponent_seed": seed,
         "result": result, "plies": board.ply(), "seconds": round(time.perf_counter() - start, 2),
+        "player_search_seconds": round(player_seconds, 3), "player_moves": player_moves,
         "termination": outcome.termination.name.lower() if outcome else "ply_cap",
         "final_material_pawns": balance if board.turn == bot_color else -balance,
         "early_queen_capture": early_queen_capture,

@@ -196,7 +196,8 @@ class SelfLearningPlayer:
                  epsilon_min=0.05, epsilon_decay=0.995,
                  batch_size=DEFAULT_BATCH_SIZE, memory_size=50_000, warmup=256,
                  target_update_every=250, device=None,
-                 *, model=None, material_weight=0.0, quiescence_plies=0):
+                 *, model=None, material_weight=0.0, quiescence_plies=0,
+                 search_claim_draw=True):
         self.device = torch.device(
             device or ("cuda" if torch.cuda.is_available() else "cpu")
         )
@@ -209,6 +210,7 @@ class SelfLearningPlayer:
         self.target_model.eval()
         self.material_weight = material_weight
         self.quiescence_plies = quiescence_plies
+        self.search_claim_draw = search_claim_draw
 
         model_name = type(model).__name__
         self.name = model_name
@@ -235,7 +237,7 @@ class SelfLearningPlayer:
         """
         if board.is_checkmate():
             return -MATE_SCORE
-        if board.is_game_over(claim_draw=True):
+        if board.is_game_over(claim_draw=self.search_claim_draw):
             return 0.0
 
         with torch.no_grad():
@@ -257,7 +259,7 @@ class SelfLearningPlayer:
 
     def quiescence(self, board, remaining, alpha, beta):
         """Extend captures and promotions, or all legal evasions when in check."""
-        if remaining <= 0 or board.is_game_over(claim_draw=True):
+        if remaining <= 0 or board.is_game_over(claim_draw=self.search_claim_draw):
             return self.evaluate_position(board)
 
         if board.is_check():
@@ -291,7 +293,7 @@ class SelfLearningPlayer:
             return self.evaluate_position(board)
         if board.is_checkmate():
             return -MATE_SCORE - depth  # Faster checkmates are preferable.
-        if board.is_game_over(claim_draw=True):
+        if board.is_game_over(claim_draw=self.search_claim_draw):
             return 0.0
 
         best = float("-inf")
@@ -308,10 +310,10 @@ class SelfLearningPlayer:
         return best
 
     def search_move(self, state, legal_moves, depth):
-        """Find the best root move using DQN leaf values and alpha-beta search."""
+        """Search a FEN string or a board with its played move history."""
         if depth < 1:
             raise ValueError("Search depth must be at least 1")
-        board = chess.Board(state)
+        board = state.copy() if isinstance(state, chess.Board) else chess.Board(state)
         moves = [chess.Move.from_uci(move) for move in legal_moves]
         best_move = None
         best_score = float("-inf")
@@ -344,7 +346,8 @@ class SelfLearningPlayer:
             return self.search_move(state, legal_moves, search_depth)
 
         with torch.no_grad():
-            x = encode_board(state).unsqueeze(0).to(self.device)
+            fen = state.fen() if isinstance(state, chess.Board) else state
+            x = encode_board(fen).unsqueeze(0).to(self.device)
             q_values = self.model(x)[0]
             ids = [move_to_id(move) for move in legal_moves]
             best_position = q_values[ids].argmax().item()

@@ -323,3 +323,32 @@ python position_ranking.py train position_pairs.json position_labels.json \
     position_checkpoints/position_fresh.pt position_checkpoints/position_ranked.pt \
     > position_ranking_results.json
 ```
+
+### Repetition-aware search
+
+The position evaluator can search from a board with its played move stack.
+That lets it recognize automatic fivefold repetition along a line it searches.
+The comparison tests the same evaluator from board snapshots and boards with
+history. Both variants apply automatic draw rules within search. The DQN and
+material-only opponents use their original search settings.
+
+```sh
+python position_benchmark.py /path/to/cnn_c32_b3.pt position_checkpoints/position_fresh.pt \
+    /path/to/stockfish --mode head-to-head --repetition-comparison --workers 4 \
+    > position_repetition_results.json
+```
+
+Each version plays both colors from the same 12 openings against each
+opponent. The logs include search time for the learned evaluator and the
+material balance when each game ended.
+
+| Search input | Wins | Draws | Losses | Capped |
+| --- | ---: | ---: | ---: | ---: |
+| Board snapshot | 12 | 35 | 1 | 0 |
+| Board with move history | 26 | 16 | 1 | 5 |
+
+With move history, the evaluator won 14 of 24 against material-only search and
+12 of 24 against DQN + material. It won 11 of the 15 games that the snapshot
+version drew while ahead on material. The other four ended in two draws and
+two caps. Mean search time per move rose from 103 to 106 ms in this run.
+[Game logs](position_repetition_results.json)

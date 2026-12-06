@@ -38,12 +38,12 @@ STOCKFISH_ELO = 1320
 STOCKFISH_SECONDS = 0.1
 
 
-def game_pairs(player, openings, opponent, label):
+def game_pairs(player, openings, opponent, label, *, retain_history=False):
     games = []
     for opening in openings:
         for color in (chess.WHITE, chess.BLACK):
             game = play_game(player, opening, color, 0, DEPTH, MAX_PLIES, opponent,
-                             claim_draw=False)
+                             claim_draw=False, retain_history=retain_history)
             games.append(game)
             print(f"{label} | {opening} | {game['bot_color']} | "
                   f"{game['result']} | {game['plies']} plies", file=sys.stderr, flush=True)
