@@ -148,6 +148,8 @@ through ply 12.
 
 ```sh
 python search_benchmark.py /path/to/cnn_c32_b3.pt --workers 3 > trained_vs_fresh.json
+python search_benchmark.py /path/to/cnn_c32_b3.pt --material-only \
+    --workers 3 > trained_vs_material.json
 python search_benchmark.py /path/to/cnn_c32_b3.pt --stockfish /path/to/stockfish \
     --workers 2 > search_vs_stockfish18.json
 ```
@@ -159,6 +161,13 @@ seed 24. [Game logs](trained_vs_fresh.json)
 Against Stockfish 18, the CNN alone lost all eight games. The version with
 material scoring lost seven, and one game reached the move cap. Both versions
 kept their queens through ply 12 in all eight games. [Game logs](search_vs_stockfish18.json)
+
+The material-only matchup uses the same ten openings and both colors for
+20 games. Both players use alpha-beta at depth 2 and the same material
+weight of 0.1. The trained version adds the checkpoint's Q-value at each
+search leaf. All 20 games ended in fivefold repetition. The trained bot
+finished ahead on material in four games, even in nine, and behind in seven.
+[Game logs](trained_vs_material.json)
 
 ### Quiescence search
 

@@ -1,4 +1,4 @@
-"""Compare trained and untrained search, or compare leaf scores against Stockfish."""
+"""Benchmark trained chess search against fresh networks, material search, or Stockfish."""
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -13,7 +13,7 @@ import torch
 
 from material_search_experiment import EARLY_PLIES, play_game
 from model_builder import build_model
-from player import SelfLearningPlayer
+from player import MATE_SCORE, SelfLearningPlayer, material_score
 
 
 OPENINGS = (
@@ -57,6 +57,33 @@ def load_player(checkpoint, material_weight, quiescence_plies=0):
     return player
 
 
+class MaterialSearchPlayer(SelfLearningPlayer):
+    """Use the same alpha-beta search with a material-only leaf score."""
+
+    def evaluate_position(self, board):
+        if board.is_checkmate():
+            return -MATE_SCORE
+        if board.is_game_over(claim_draw=True):
+            return 0.0
+        return self.material_weight * material_score(board)
+
+
+def run_material_only(task):
+    checkpoint_path, openings = task
+    torch.set_num_threads(1)
+    torch.use_deterministic_algorithms(True)
+    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+    trained = load_player(checkpoint, MATERIAL_WEIGHT)
+    material = MaterialSearchPlayer(device="cpu", material_weight=MATERIAL_WEIGHT)
+
+    def opponent(board):
+        legal = [move.uci() for move in board.legal_moves]
+        move = material.search_move(board.fen(), legal, DEPTH)
+        return chess.Move.from_uci(move)
+
+    return {"games": game_pairs(trained, openings, opponent, "vs material-only search")}
+
+
 def run_batch(task):
     checkpoint_path, seed, stockfish_path, material_weight, quiescence_plies = task
     torch.set_num_threads(1)
@@ -98,7 +125,9 @@ def run_batch(task):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
-    parser.add_argument("--stockfish", type=Path)
+    opponent = parser.add_mutually_exclusive_group()
+    opponent.add_argument("--stockfish", type=Path)
+    opponent.add_argument("--material-only", action="store_true")
     parser.add_argument("--quiescence", type=int, default=0,
                         help="compare material-aware search with and without this many tactical plies")
     parser.add_argument("--workers", type=int, default=1)
@@ -119,7 +148,14 @@ def main():
         "claim_draw": False,
         "early_queen_capture_through_ply": EARLY_PLIES,
     }
-    if args.stockfish is None:
+    runner = run_batch
+    if args.material_only:
+        report.update(material_weight=MATERIAL_WEIGHT, opponent="material-only alpha-beta")
+        chunk_size = (len(OPENINGS) + args.workers - 1) // args.workers
+        tasks = [(args.checkpoint, OPENINGS[start:start + chunk_size])
+                 for start in range(0, len(OPENINGS), chunk_size)]
+        runner = run_material_only
+    elif args.stockfish is None:
         report["material_weight"] = MATERIAL_WEIGHT
         tasks = [(args.checkpoint, seed, None, MATERIAL_WEIGHT, 0) for seed in SEEDS]
     else:
@@ -129,7 +165,7 @@ def main():
         tasks = [(args.checkpoint, None, args.stockfish.resolve(), weight, extension)
                  for weight, extension in settings]
     with ProcessPoolExecutor(max_workers=args.workers) as executor:
-        report["batches"] = list(executor.map(run_batch, tasks))
+        report["batches"] = list(executor.map(runner, tasks))
     print(json.dumps(report, indent=2))
 
 
