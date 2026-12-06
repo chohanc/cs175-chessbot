@@ -131,3 +131,31 @@ To evaluate the same variant against Stockfish using the regular evaluator:
 python eval.py --checkpoint /path/to/cnn_c32_b3.pt --search-depth 3 \
     --material-weight 0.1 --games 5
 ```
+
+### Paired depth-2 benchmarks
+
+The head-to-head benchmark compares the trained CNN with three fresh CNNs
+initialized with seeds 24, 25, and 26. The players share the architecture and
+material weight of 0.1. Each seed plays ten openings twice, once with each
+color. The Stockfish benchmark compares the trained CNN at material weights
+0 and 0.1 over four openings with both colors. Stockfish uses one thread,
+32 MB of hash, an Elo setting of 1320, and 0.1 seconds per move.
+
+All games use depth 2 for the CNN players, automatic draw rules including
+fivefold repetition, and a 120-ply cap. The reports include each game's moves,
+outcome, final material balance, and any capture of the trained player's queen
+through ply 12.
+
+```sh
+python search_benchmark.py /path/to/cnn_c32_b3.pt --workers 3 > trained_vs_fresh.json
+python search_benchmark.py /path/to/cnn_c32_b3.pt --stockfish /path/to/stockfish \
+    --workers 2 > search_vs_stockfish18.json
+```
+
+Against the three fresh CNNs, the trained CNN scored four wins, four losses,
+and 46 draws. Six games reached the move cap. All four wins came against
+seed 24. [Game logs](trained_vs_fresh.json)
+
+Against Stockfish 18, the CNN alone lost all eight games. The version with
+material scoring lost seven, and one game reached the move cap. Both versions
+kept their queens through ply 12 in all eight games. [Game logs](search_vs_stockfish18.json)

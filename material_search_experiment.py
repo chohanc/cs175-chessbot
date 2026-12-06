@@ -42,7 +42,8 @@ def material_move(board, rng):
     return rng.choice(best_moves)
 
 
-def play_game(player, opening, bot_color, seed, depth, max_plies):
+def play_game(player, opening, bot_color, seed, depth, max_plies, opponent=None,
+              *, claim_draw=True):
     board = chess.Board()
     for san in opening.split():
         board.push_san(san)
@@ -56,13 +57,13 @@ def play_game(player, opening, bot_color, seed, depth, max_plies):
             uci = player.select_move(board.fen(), legal, training=False, search_depth=depth)
             move = chess.Move.from_uci(uci)
         else:
-            move = material_move(board, rng)
+            move = opponent(board) if opponent is not None else material_move(board, rng)
             if (board.ply() < EARLY_PLIES and early_queen_capture is None
                     and board.piece_at(move.to_square) == chess.Piece(chess.QUEEN, bot_color)):
                 early_queen_capture = {"ply": board.ply() + 1, "before": board.fen(),
                                        "move": move.uci()}
         board.push(move)
-        outcome = board.outcome(claim_draw=True)
+        outcome = board.outcome(claim_draw=claim_draw)
     if outcome is None:
         result = "capped"
     elif outcome.winner is None:
