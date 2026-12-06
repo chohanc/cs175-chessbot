@@ -58,6 +58,8 @@ def parse_args(argv=None, *, training=True):
     else:
         add_model_args(parser)
         parser.add_argument("--device")
+        parser.add_argument("--material-weight", type=float, default=0.0,
+                            help="material advantage in Q-value units per pawn")
     parser.add_argument("--games", type=int, default=DEFAULT_GAMES)
     parser.add_argument("--max-plies", type=int, default=DEFAULT_MAX_PLIES)
     parser.add_argument("--checkpoint", type=Path)
@@ -69,11 +71,15 @@ def parse_args(argv=None, *, training=True):
         positive.extend(["batch_size", "save_every"])
         if not math.isfinite(args.lr) or args.lr <= 0:
             parser.error("--lr must be finite and positive")
+    elif not math.isfinite(args.material_weight) or args.material_weight < 0:
+        parser.error("--material-weight must be finite and nonnegative")
     for key in positive:
         if getattr(args, key) < 1:
             parser.error("--" + key.replace("_", "-") + " must be positive")
     if args.search_depth < 0:
         parser.error("--search-depth must be zero or greater")
+    if not training and args.material_weight and args.search_depth == 0:
+        parser.error("--material-weight requires a positive --search-depth")
 
     if args.checkpoint and args.checkpoint.is_file():
         checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)

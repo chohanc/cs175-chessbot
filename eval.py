@@ -115,6 +115,9 @@ def main():
     player = build_player(args, model)
     player.load(filename)
     player.model.eval()
+    player.material_weight = args.material_weight
+    if args.material_weight:
+        variant = f"{variant}_material{args.material_weight:g}"
     bot = EvaluationPlayer(player, variant, args.search_depth)
 
     with chess.engine.SimpleEngine.popen_uci(stockfish_path) as engine:

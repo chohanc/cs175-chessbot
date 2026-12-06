@@ -23,6 +23,10 @@ DEFAULT_BATCH_SIZE = 32
 DEFAULT_LR = 1e-4
 
 MATE_SCORE = 10000.0
+PIECE_VALUES = {
+    chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3,
+    chess.ROOK: 5, chess.QUEEN: 9,
+}
 NUM_NORMAL_ACTIONS = 64 * 64
 
 PROMOTION_PATHS = (
@@ -178,12 +182,21 @@ class QNetwork(nn.Module):
     def forward(self, states):
         return self.layers(states)
 
+def material_score(board):
+    """Return the material balance in pawns for the side to move."""
+    return sum(
+        value * (len(board.pieces(piece, board.turn))
+                 - len(board.pieces(piece, not board.turn)))
+        for piece, value in PIECE_VALUES.items()
+    )
+
+
 class SelfLearningPlayer:
     def __init__(self, gamma=0.99, lr=DEFAULT_LR, epsilon=1.0,
                  epsilon_min=0.05, epsilon_decay=0.995,
                  batch_size=DEFAULT_BATCH_SIZE, memory_size=50_000, warmup=256,
                  target_update_every=250, device=None,
-                 *, model=None):
+                 *, model=None, material_weight=0.0):
         self.device = torch.device(
             device or ("cuda" if torch.cuda.is_available() else "cpu")
         )
@@ -194,6 +207,7 @@ class SelfLearningPlayer:
         self.model = model.to(self.device)
         self.target_model = deepcopy(self.model)
         self.target_model.eval()
+        self.material_weight = material_weight
 
         model_name = type(model).__name__
         self.name = model_name
@@ -215,8 +229,8 @@ class SelfLearningPlayer:
     def evaluate_position(self, board):
         """Return a score from the perspective of the player to move.
 
-        At nonterminal leaves, approximate V(s) by the highest legal DQN Q(s, a).
-        This is a heuristic, not a separately trained state-value network.
+        At nonterminal leaves, use the highest legal Q-value with an optional
+        material term, weighted in Q-value units per pawn.
         """
         if board.is_checkmate():
             return -MATE_SCORE
@@ -227,7 +241,10 @@ class SelfLearningPlayer:
             x = encode_board(board.fen()).unsqueeze(0).to(self.device)
             q_values = self.model(x)[0]
             legal_ids = [move_to_id(move.uci()) for move in board.legal_moves]
-            return q_values[legal_ids].max().item()
+            score = q_values[legal_ids].max().item()
+        if self.material_weight:
+            score += self.material_weight * material_score(board)
+        return score
 
     @staticmethod
     def order_moves(board, moves):

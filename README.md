@@ -91,3 +91,43 @@ To continue the same experiment, also keep `LEARNING_RATE` and `BATCH_SIZE`
 the same. The script uses the values currently set in `train.py`.
 
 Training progress is saved back to the selected checkpoint file.
+
+### Material-aware search pilot
+
+Use the same CNN checkpoint for both variants. The material-aware version
+adds 0.1 Q-value units per pawn of material advantage at each nonterminal
+search leaf. The DQN-only version uses the network score alone. Both use
+alpha-beta search with exploration off.
+
+```sh
+python material_search_experiment.py /path/to/cnn_c32_b3.pt \
+    --depth 2 --max-plies 120 --material-weight 0.1 > material_search_rerun.json
+```
+
+Each version plays both colors from four fixed openings against an opponent
+that picks the best immediate material balance, chooses immediate checkmates,
+and breaks ties with a seed fixed for each opening and color. The experiment
+reports capped games separately, records queen captures through ply 12, and
+saves the move list for every game. A queen capture can be part of a trade.
+
+The shared CNN checkpoint recorded 1,035 training games and 151,958 weight
+updates. Both variants used those weights throughout evaluation.
+
+| Depth | Leaf score | Wins | Draws | Losses | Capped | Early queen captures |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 2 | DQN | 1 | 0 | 2 | 5 | 1 |
+| 2 | DQN + material | 8 | 0 | 0 | 0 | 0 |
+| 3 | DQN | 1 | 2 | 2 | 3 | 6 |
+| 3 | DQN + material | 8 | 0 | 0 | 0 | 0 |
+
+The material-aware batches took about 13 seconds at depth 2 and 129 seconds
+at depth 3 on an M2 CPU. This pilot measured eight games per variant at each
+depth against one weak opponent. The [depth-2 logs](material_search_depth2.json)
+and [depth-3 logs](material_search_depth3.json) contain each game.
+
+To evaluate the same variant against Stockfish using the regular evaluator:
+
+```sh
+python eval.py --checkpoint /path/to/cnn_c32_b3.pt --search-depth 3 \
+    --material-weight 0.1 --games 5
+```
