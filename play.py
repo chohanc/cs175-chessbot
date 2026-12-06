@@ -66,11 +66,19 @@ def main():
     parser.add_argument("--color", choices=("white", "black"), default="white")
     parser.add_argument("--seconds", type=float, default=0.1, help="bot time budget per move")
     parser.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
+    parser.add_argument("--gui", action="store_true", help="open the graphical board")
     args = parser.parse_args()
     if not math.isfinite(args.seconds) or args.seconds <= 0:
         parser.error("--seconds must be finite and positive")
     weights = json.loads(args.weights.read_text())["weights"]
-    play(FastSearch(TaperedEvaluator(weights), args.seconds), args.color == "white")
+    bot = FastSearch(TaperedEvaluator(weights), args.seconds)
+    color = args.color == "white"
+    if args.gui:
+        from board_view import open_board
+
+        open_board(bot, color)
+    else:
+        play(bot, color)
 
 
 if __name__ == "__main__":

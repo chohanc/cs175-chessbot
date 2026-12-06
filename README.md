@@ -358,6 +358,10 @@ two caps. Mean search time per move rose from 103 to 106 ms in this run.
 To play the strongest tested bot in the terminal, install the project
 dependencies and run `python play.py` from the repo.
 
+Run `python play.py --gui` for a clickable board. Select a piece and then
+its destination. Dots mark legal moves and the green highlight marks the
+most recent move. The same color and time options apply.
+
 You play White by default. Use `--color black` to play Black or
 `--seconds 0.5` to give the bot half a second per move. Enter moves such as
 `Nf3` or `g1f3` and type `quit` to end the session.
