@@ -1,0 +1,86 @@
+{
+  "source_checkpoint_sha256": "6953165ea2697be7dabfd484401b7e200d6ff080c26103368a54044e6bffcec6",
+  "pair_labels_sha256": "7b6fadea3698fda887d3e409498591e92a57863b5b5db97218e204d556e3530d",
+  "before": {
+    "validation": {
+      "correct": 40,
+      "pairs": 58
+    },
+    "test": {
+      "correct": 56,
+      "pairs": 91
+    },
+    "static": {
+      "mae": 0.2523652911186218,
+      "sign_correct": 225,
+      "sign_positions": 264,
+      "positions": 300
+    }
+  },
+  "validation_history": [
+    {
+      "epoch": 1,
+      "correct": 38,
+      "pairs": 58,
+      "mae": 0.16519947350025177
+    },
+    {
+      "epoch": 2,
+      "correct": 37,
+      "pairs": 58,
+      "mae": 0.1682046353816986
+    },
+    {
+      "epoch": 3,
+      "correct": 36,
+      "pairs": 58,
+      "mae": 0.17143429815769196
+    },
+    {
+      "epoch": 4,
+      "correct": 35,
+      "pairs": 58,
+      "mae": 0.17052587866783142
+    },
+    {
+      "epoch": 5,
+      "correct": 38,
+      "pairs": 58,
+      "mae": 0.1747351735830307
+    },
+    {
+      "epoch": 6,
+      "correct": 36,
+      "pairs": 58,
+      "mae": 0.17195753753185272
+    },
+    {
+      "epoch": 7,
+      "correct": 36,
+      "pairs": 58,
+      "mae": 0.17058627307415009
+    },
+    {
+      "epoch": 8,
+      "correct": 36,
+      "pairs": 58,
+      "mae": 0.1749141812324524
+    }
+  ],
+  "after": {
+    "validation": {
+      "correct": 38,
+      "pairs": 58
+    },
+    "test": {
+      "correct": 56,
+      "pairs": 91
+    },
+    "static": {
+      "mae": 0.2519809901714325,
+      "sign_correct": 225,
+      "sign_positions": 264,
+      "positions": 300
+    }
+  }
+}

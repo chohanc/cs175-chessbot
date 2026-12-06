@@ -50,6 +50,23 @@ def game_pairs(player, openings, opponent, label):
     return games
 
 
+def stockfish_pairs(player, stockfish_path, openings, label):
+    with chess.engine.SimpleEngine.popen_uci(stockfish_path) as engine:
+        engine.configure({"UCI_LimitStrength": True, "UCI_Elo": STOCKFISH_ELO,
+                          "Threads": 1, "Hash": 32})
+        game_marker = None
+
+        def opponent(board):
+            nonlocal game_marker
+            if board.ply() <= 5:
+                game_marker = object()
+            return engine.play(board, chess.engine.Limit(time=STOCKFISH_SECONDS),
+                               game=game_marker).move
+
+        games = game_pairs(player, openings, opponent, label)
+        return engine.id["name"], games
+
+
 def load_player(checkpoint, material_weight, quiescence_plies=0):
     player = SelfLearningPlayer(model=build_model(**checkpoint["model_config"]), device="cpu",
                                 material_weight=material_weight, quiescence_plies=quiescence_plies)
@@ -105,23 +122,11 @@ def run_batch(task):
 
         return {"seed": seed, "games": game_pairs(trained, openings, opponent, f"seed {seed}")}
 
-    with chess.engine.SimpleEngine.popen_uci(stockfish_path) as engine:
-        engine.configure({"UCI_LimitStrength": True, "UCI_Elo": STOCKFISH_ELO,
-                          "Threads": 1, "Hash": 32})
-        game_marker = None
-
-        def opponent(board):
-            nonlocal game_marker
-            if board.ply() <= 5:
-                game_marker = object()
-            return engine.play(board, chess.engine.Limit(time=STOCKFISH_SECONDS),
-                               game=game_marker).move
-
-        label = f"{checkpoint_path.name} | material {material_weight:g} | quiescence {quiescence_plies}"
-        games = game_pairs(trained, openings, opponent, label)
-        return {"checkpoint": checkpoint_path.name,
-                "material_weight": material_weight, "quiescence_plies": quiescence_plies,
-                "stockfish": engine.id["name"], "games": games}
+    label = f"{checkpoint_path.name} | material {material_weight:g} | quiescence {quiescence_plies}"
+    stockfish, games = stockfish_pairs(trained, stockfish_path, openings, label)
+    return {"checkpoint": checkpoint_path.name,
+            "material_weight": material_weight, "quiescence_plies": quiescence_plies,
+            "stockfish": stockfish, "games": games}
 
 
 def main():

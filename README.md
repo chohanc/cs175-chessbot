@@ -257,3 +257,69 @@ python tactical_training.py audit tactical_positions_expanded.json \
     /path/to/cnn_c32_b3.pt tactical_expanded/tactical_safety.pt /path/to/stockfish \
     > tactical_audit.json
 ```
+
+### Stockfish-trained position evaluator
+
+The CNN predicts one score for the side to move. It learns a correction to a
+material-based score and uses the same depth-2 alpha-beta search as the DQN.
+Stockfish 18 supplies the target at 25,000 nodes per position. The first run
+uses 1,770 positions from saved games. The second adds 737 positions from
+Stockfish self-play. Both use the same 240 validation and 300 test positions
+from separate opening groups. For each dataset, validation error selects
+between a fresh CNN and a CNN initialized from Kevin's feature layers.
+
+```sh
+python position_training.py collect position_labels.json /path/to/stockfish
+python position_training.py augment position_labels.json position_labels_augmented.json /path/to/stockfish
+python position_training.py train position_labels.json /path/to/cnn_c32_b3.pt \
+    position_checkpoints > position_training_results.json
+python position_training.py train position_labels_augmented.json /path/to/cnn_c32_b3.pt \
+    position_augmented_checkpoints > position_augmented_training_results.json
+python position_benchmark.py /path/to/cnn_c32_b3.pt position_checkpoints/position_fresh.pt \
+    /path/to/stockfish --workers 3 > position_benchmark_initial.json
+python position_benchmark.py /path/to/cnn_c32_b3.pt position_augmented_checkpoints/position_fresh.pt \
+    /path/to/stockfish --mode head-to-head --workers 2 > position_benchmark_augmented.json
+python position_benchmark.py /path/to/cnn_c32_b3.pt position_checkpoints/position_fresh.pt \
+    /path/to/stockfish --confirmation --mode head-to-head --workers 2 \
+    > position_benchmark_confirmation.json
+```
+
+| Training set | Selected CNN test error | Calibrated material test error |
+| --- | ---: | ---: |
+| Saved games | 0.252 | 0.235 |
+| Saved games + Stockfish self-play | 0.238 | 0.243 |
+
+Errors are mean absolute errors on the bounded score from −1 to +1. The
+material calibration fits a scale and a side-to-move offset on the training
+positions. [Initial training results](position_training_results.json) · [Augmented training results](position_augmented_training_results.json)
+
+Both head-to-head opponents use the same depth-2 search, and each plays both
+colors from six unseen openings. All head-to-head draws were by repetition.
+
+| Learned model | Against DQN + material | Against material-only search |
+| --- | --- | --- |
+| Saved games | 3 wins, 9 draws | 3 wins, 9 draws |
+| Saved games + Stockfish self-play | 1 win, 10 draws, 1 loss | 2 wins, 10 draws |
+| Saved games, second set of openings | 3 wins, 9 draws | 3 wins, 8 draws, 1 loss |
+
+Across both opening sets, the first evaluator finished 6 wins, 18 draws,
+and 0 losses against DQN + material and 6 wins, 17 draws, and 1 loss
+against material-only search. [Second set of openings](position_benchmark_confirmation.json)
+
+In the first match against Stockfish 18 at its 1320 Elo setting, the learned
+evaluator lost ten games and hit the 120-ply cap twice. Material-only search
+had the same counts, and the DQN lost nine and hit the cap three times.
+[First game batch](position_benchmark_initial.json) · [Augmented game batch](position_benchmark_augmented.json)
+
+The continuation-ranking run started from the first evaluator. Stockfish
+provided two continuations per root, each taken through the opponent's first
+reply. Fine-tuning preserved the held-out result of 56 correct rankings out of
+91 and reduced validation accuracy from 40 to 38 out of 58.
+[Ranking results](position_ranking_results.json)
+
+```sh
+python position_ranking.py collect position_labels.json position_pairs.json /path/to/stockfish
+python position_ranking.py train position_pairs.json position_labels.json \
+    position_checkpoints/position_fresh.pt position_checkpoints/position_ranked.pt \
+    > position_ranking_results.json
+```
