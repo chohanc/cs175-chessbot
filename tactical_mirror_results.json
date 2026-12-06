@@ -1,0 +1,123 @@
+{
+  "source_checkpoint_sha256": "b8a37b0c5f900a32b3178f13a1a97b916a4026e19625147d5e512d9ff4f29182",
+  "dataset_sha256": "36a9e2eca556ec1ac26feb6082771b0777319a52985a2c199eb4fe9f2db0a889",
+  "training_positions": 480,
+  "color_mirroring": true,
+  "validation_during_training": {
+    "teacher": [
+      {
+        "epoch": 4,
+        "positions": 60,
+        "unsafe_moves": 19,
+        "teacher_moves": 3
+      },
+      {
+        "epoch": 8,
+        "positions": 60,
+        "unsafe_moves": 21,
+        "teacher_moves": 3
+      },
+      {
+        "epoch": 12,
+        "positions": 60,
+        "unsafe_moves": 20,
+        "teacher_moves": 2
+      },
+      {
+        "epoch": 16,
+        "positions": 60,
+        "unsafe_moves": 20,
+        "teacher_moves": 2
+      }
+    ],
+    "safety": [
+      {
+        "epoch": 4,
+        "positions": 60,
+        "unsafe_moves": 14,
+        "teacher_moves": 1
+      },
+      {
+        "epoch": 8,
+        "positions": 60,
+        "unsafe_moves": 18,
+        "teacher_moves": 1
+      },
+      {
+        "epoch": 12,
+        "positions": 60,
+        "unsafe_moves": 19,
+        "teacher_moves": 1
+      },
+      {
+        "epoch": 16,
+        "positions": 60,
+        "unsafe_moves": 22,
+        "teacher_moves": 0
+      }
+    ]
+  },
+  "validation_at_depth_2": {
+    "original": {
+      "positions": 60,
+      "unsafe_moves": 0,
+      "teacher_moves": 10
+    },
+    "teacher": {
+      "positions": 60,
+      "unsafe_moves": 0,
+      "teacher_moves": 13
+    },
+    "safety": {
+      "positions": 60,
+      "unsafe_moves": 0,
+      "teacher_moves": 13
+    }
+  },
+  "selected_on_validation": "teacher",
+  "test": {
+    "original": {
+      "depth_0": {
+        "positions": 100,
+        "unsafe_moves": 45,
+        "teacher_moves": 2
+      },
+      "depth_2": {
+        "positions": 100,
+        "unsafe_moves": 1,
+        "teacher_moves": 29
+      }
+    },
+    "teacher": {
+      "depth_0": {
+        "positions": 100,
+        "unsafe_moves": 37,
+        "teacher_moves": 9
+      },
+      "depth_2": {
+        "positions": 100,
+        "unsafe_moves": 0,
+        "teacher_moves": 25
+      }
+    },
+    "safety": {
+      "depth_0": {
+        "positions": 100,
+        "unsafe_moves": 41,
+        "teacher_moves": 4
+      },
+      "depth_2": {
+        "positions": 100,
+        "unsafe_moves": 0,
+        "teacher_moves": 31
+      }
+    },
+    "material_only": {
+      "depth_2": {
+        "positions": 100,
+        "unsafe_moves": 0,
+        "teacher_moves": 25
+      }
+    }
+  }
+}

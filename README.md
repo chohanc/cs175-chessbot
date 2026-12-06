@@ -200,3 +200,60 @@ reached the cap in one game and fell three points behind in all eight.
 | 2 | 6 | 2 | 94.2 | 149 s |
 
 [Full-game results](quiescence_vs_stockfish18.json)
+
+### Tactical fine-tuning
+
+The training set uses positions where at least one legal move allows a loss
+of three or more material points on the next opponent reply and Stockfish
+can find a move that avoids it. The collection uses Stockfish 18 at 15,000
+nodes per position. It removes duplicate positions and assigns entire opening
+groups to validation and test. Every training run starts from the same
+checkpoint. One objective imitates Stockfish's chosen move. The other also
+rewards assigning probability to all moves that pass the material test.
+
+```sh
+python tactical_training.py collect tactical_positions.json /path/to/stockfish
+python tactical_training.py collect tactical_positions_expanded.json /path/to/stockfish \
+    --train-positions 720
+python tactical_training.py train tactical_positions.json /path/to/cnn_c32_b3.pt . \
+    > tactical_training_results.json
+python tactical_training.py train tactical_positions.json /path/to/cnn_c32_b3.pt \
+    tactical_mirror --mirror > tactical_mirror_results.json
+python tactical_training.py train tactical_positions_expanded.json /path/to/cnn_c32_b3.pt \
+    tactical_expanded > tactical_expanded_results.json
+```
+
+The same 60 validation positions and 100 test positions were used throughout.
+The table shows the best observed depth-0 result for each training set.
+The depth-2 candidate for each Stockfish match was selected using validation.
+
+| Training set | Depth-0 unsafe moves out of 100 |
+| --- | ---: |
+| Original checkpoint | 45 |
+| 240 positions | 35 |
+| 240 positions plus 240 color-mirrored boards | 37 |
+| 720 positions | 32 |
+
+At depth 2, the original allowed one unsafe move, and each fine-tuned model
+allowed zero. Material-only search also allowed zero. [240-position results](tactical_training_results.json) · [Mirroring results](tactical_mirror_results.json) · [720-position results](tactical_expanded_results.json)
+
+The full-game tests used four openings outside the training sources, both
+colors, and the same material-aware depth-2 search. Stockfish 18 played at its
+1320 Elo setting with 0.1 seconds per move. In the first batch, the original
+lost seven and reached the move cap once. The fine-tuned challenger lost all
+eight. [First game batch](tactical_vs_stockfish18.json)
+
+In the 720-position run, validation selected the safety objective. The
+selected checkpoint and the original each lost all eight games against
+Stockfish. On the 100-position depth-2 audit, Stockfish rated 28 of the
+selected checkpoint's moves higher, 50 equally, and 22 lower. One move
+allowed a forced mate in two. [Second game batch](tactical_expanded_vs_stockfish18.json) · [Move audit](tactical_audit.json)
+
+```sh
+python search_benchmark.py /path/to/cnn_c32_b3.pt \
+    --challenger tactical_expanded/tactical_safety.pt --stockfish /path/to/stockfish \
+    --workers 2 > tactical_expanded_vs_stockfish18.json
+python tactical_training.py audit tactical_positions_expanded.json \
+    /path/to/cnn_c32_b3.pt tactical_expanded/tactical_safety.pt /path/to/stockfish \
+    > tactical_audit.json
+```
