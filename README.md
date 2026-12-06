@@ -355,6 +355,13 @@ two caps. Mean search time per move rose from 103 to 106 ms in this run.
 
 ### Fast trained evaluator
 
+To play the strongest tested bot in the terminal, install the project
+dependencies and run `python play.py` from the repo.
+
+You play White by default. Use `--color black` to play Black or
+`--seconds 0.5` to give the bot half a second per move. Enter moves such as
+`Nf3` or `g1f3` and type `quit` to end the session.
+
 This engine learns piece-square and pawn-structure weights from 2,507
 Stockfish-labeled training positions. It blends middlegame and endgame
 weights according to the material on the board. A time-bounded alpha-beta
