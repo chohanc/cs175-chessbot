@@ -352,3 +352,52 @@ With move history, the evaluator won 14 of 24 against material-only search and
 version drew while ahead on material. The other four ended in two draws and
 two caps. Mean search time per move rose from 103 to 106 ms in this run.
 [Game logs](position_repetition_results.json)
+
+### Fast trained evaluator
+
+This engine learns piece-square and pawn-structure weights from 2,507
+Stockfish-labeled training positions. It blends middlegame and endgame
+weights according to the material on the board. A time-bounded alpha-beta
+search uses those scores with iterative deepening, capture extensions, and
+the played move history.
+
+The benchmark gives each engine 100 ms per move, plays both colors from six
+openings, and stops at 200 plies. A win is one point and a rule-based draw
+is half a point. A game that reaches the cap contributes zero points toward
+the benchmark target.
+
+```sh
+python fast_chess_experiment.py train position_labels_augmented.json fast_evaluator.json
+python fast_chess_experiment.py benchmark /path/to/stockfish \
+    --checkpoint fast_evaluator.json --workers 4 > fast_initial.json
+python fast_chess_experiment.py benchmark /path/to/stockfish \
+    --checkpoint fast_evaluator.json --confirmation --workers 3 > fast_confirmation.json
+python fast_chess_experiment.py benchmark /path/to/stockfish \
+    --checkpoint fast_evaluator.json --confirmation --elo 1600 --workers 2 > fast_1600.json
+python fast_chess_experiment.py benchmark /path/to/stockfish --workers 2 > fast_prior.json
+```
+
+The fully trained weights reduced held-out scoring error from 0.204 to
+0.159 on the bounded Stockfish targets. In games at the 1600 setting, the
+hand-set weights performed better than the full adjustment. A second fit
+emphasized closer positions and kept 25% of the learned adjustment.
+
+| Stockfish Elo setting | Evaluator | Wins | Draws | Losses | Capped |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1320 | Fully trained | 15 | 0 | 6 | 3 |
+| 1600 | Fully trained | 5 | 0 | 16 | 3 |
+| 1600 | Hand-set weights | 12 | 0 | 10 | 2 |
+| 1600 | 25% learned adjustment | 14 | 0 | 9 | 1 |
+
+Each row pools two sets of six openings with both colors. The blended
+evaluator won 6 of 12 and 8 of 12 at 1600. It is the strongest of these
+three variants in this match sample.
+
+```sh
+python fast_chess_experiment.py train position_labels_augmented.json \
+    fast_blended_evaluator.json --close-positions --blend 0.25
+python fast_chess_experiment.py benchmark /path/to/stockfish \
+    --checkpoint fast_blended_evaluator.json --elo 1600 --confirmation --workers 3 > fast_blend_1600.json
+python fast_chess_experiment.py benchmark /path/to/stockfish \
+    --checkpoint fast_blended_evaluator.json --elo 1600 --workers 3 > fast_blend_1600_second.json
+```
